@@ -266,7 +266,9 @@ struct MistakeWeakSpotsRow: View {
             Label(kind, systemImage: icon)
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .foregroundStyle(tint)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.85)
             Text(title)
                 .font(.system(.subheadline, design: .rounded, weight: .bold))
                 .foregroundStyle(.primary)
@@ -275,8 +277,9 @@ struct MistakeWeakSpotsRow: View {
             Text(detail)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(3)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             ProgressView(value: max(0, min(1, progress))).tint(tint)
         }
@@ -328,7 +331,9 @@ struct MistakeSubjectList: View {
                 Text(container.displayName(for: item.subject))
                     .font(.body.weight(.semibold))
                 HStack(spacing: 4) {
-                    Text(String(format: "mistake.v2.subject.count".localized(), item.count))
+                    Text(item.count == 1
+                         ? "mistake.v2.subject.count.one".localized()
+                         : String(format: "mistake.v2.subject.count".localized(), item.count))
                     if item.due > 0 {
                         Text("·")
                         Text(String(format: "mistake.v2.subject.due".localized(), item.due))
@@ -367,7 +372,7 @@ struct MistakeRecentList: View {
                 VStack(spacing: 0) {
                     ForEach(Array(mistakes.enumerated()), id: \.element.id) { index, note in
                         if index > 0 { SPRowDivider(leading: 70) }
-                        PaneLink(id: note.id, destination: {
+                        PaneLink(value: note.id, pane: {
                             MistakeSetDetailView(mistakeSet: note)
                         }, label: {
                             MistakeRow(note: note, isSelected: note.id == selection)

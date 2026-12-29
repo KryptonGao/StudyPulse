@@ -35,6 +35,7 @@ struct PlantDebugView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("debug.plant.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .alert("debug.plant.resetConfirmTitle".localized(),

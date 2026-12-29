@@ -42,6 +42,7 @@ struct AchievementsView: View {
         .navigationTitle("Achievements".localized())
         .navigationBarTitleDisplayMode(.inline)
         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

@@ -36,6 +36,7 @@ struct ChartTypeSettingsView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Chart Type".localized())
         .navigationBarTitleDisplayMode(.inline)
         .containerBackground(.clear, for: .navigation)

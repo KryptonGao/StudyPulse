@@ -147,6 +147,7 @@ struct ScorePredictionSheet: View {
                 }
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .onAppear {
                 guard !didLog else { return }
                 didLog = true

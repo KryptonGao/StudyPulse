@@ -134,7 +134,7 @@ struct AdaptiveFormModifier: ViewModifier {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
-        let canvas = content.spFormCanvas()
+        let canvas = content.spFormCanvas().spHidesTabBar()
         if sizeClass == .regular {
             canvas
                 .frame(maxWidth: maxWidth)

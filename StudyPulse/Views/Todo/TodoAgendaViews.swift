@@ -78,7 +78,7 @@ struct TodoWeekStrip: View {
                             if on {
                                 Color.clear
                                     .glassEffect(.regular.tint(Color.accentColor).interactive(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    .glassEffectID(day.id, in: glassNS)
+                                    .glassEffectID("todo-week-selection", in: glassNS)
                             }
                         }
                     }
@@ -138,6 +138,7 @@ struct TodoAgendaRow: View {
     var dateStyleTime: Bool = true
     var onTap: () -> Void
     var onToggle: () -> Void
+    @State private var completePulse = false
 
     private var canComplete: Bool { entry.kind == .homework || entry.kind == .reading || entry.kind == .routine }
 
@@ -194,12 +195,21 @@ struct TodoAgendaRow: View {
             HStack(spacing: 10) {
                 if canComplete {
                     Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { onToggle() }
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.58)) {
+                            completePulse = true
+                            onToggle()
+                        }
+                        if entry.isCompleted { Haptics.impact(.light) } else { Haptics.success() }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                            withAnimation(.easeOut(duration: 0.2)) { completePulse = false }
+                        }
                     } label: {
                         Image(systemName: entry.isCompleted ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(entry.isCompleted ? Color.green : Color(.tertiaryLabel))
                             .frame(minWidth: 32, minHeight: 32)
+                            .scaleEffect(entry.isCompleted ? 1.08 : 1)
+                            .symbolEffect(.bounce, value: entry.isCompleted)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(entry.isCompleted ? "Pending".localized() : "Done".localized())
@@ -221,6 +231,17 @@ struct TodoAgendaRow: View {
                     .frame(width: 4)
             }
             .spGlass(cornerRadius: 16)
+            .overlay {
+                if completePulse {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.7), lineWidth: 2)
+                        .blur(radius: 0.3)
+                } else if entry.isCompleted {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.green.opacity(0.45), lineWidth: 1.5)
+                }
+            }
+            .scaleEffect(completePulse ? 1.02 : 1)
             .opacity(entry.isCompleted ? 0.55 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .onTapGesture(perform: onTap)

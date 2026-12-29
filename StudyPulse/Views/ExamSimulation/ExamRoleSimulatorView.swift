@@ -201,6 +201,7 @@ struct ExamRoleSimulatorView: View {
             .padding(.bottom, DesignToken.Spacing.large)
         }
         .spPageCanvas()
+        .spHidesTabBar()
     }
 
     private var answeringView: some View {

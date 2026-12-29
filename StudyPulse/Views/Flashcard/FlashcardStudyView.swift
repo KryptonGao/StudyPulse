@@ -141,6 +141,7 @@ struct FlashcardStudyView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .spHidesTabBar()
         .toolbar { toolbar }
         .overlay(alignment: .topTrailing) { calculatorFAB }
         .overlay(alignment: .topTrailing) {

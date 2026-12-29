@@ -63,6 +63,7 @@ struct MistakePatternDetailView: View {
             }
         }
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(summary.pattern.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }

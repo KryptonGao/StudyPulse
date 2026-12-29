@@ -65,6 +65,7 @@ struct AIQuizResultView: View {
             .padding(.bottom, 40)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("自测报告".localized())
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)

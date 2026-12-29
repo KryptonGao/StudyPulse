@@ -68,6 +68,7 @@ struct ReviewSectionRow: View {
     }
     .listStyle(.insetGrouped)
     .spFormCanvas()
+        .spHidesTabBar()
 }
 
 #Preview("Empty") {

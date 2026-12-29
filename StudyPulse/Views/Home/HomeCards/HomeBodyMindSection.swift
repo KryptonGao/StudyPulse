@@ -269,6 +269,7 @@ struct HomeBodyMindDetailView: View {
             .adaptiveMaxWidth()
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .navigationTitle("home.v2.zone.bodyMind".localized())
         .navigationBarTitleDisplayMode(.inline)

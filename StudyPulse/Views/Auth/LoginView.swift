@@ -34,6 +34,7 @@ struct LoginView: View {
             }
             .padding(28)
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Login".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

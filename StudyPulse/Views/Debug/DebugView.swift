@@ -117,6 +117,7 @@ struct DebugView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("debug.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .task {

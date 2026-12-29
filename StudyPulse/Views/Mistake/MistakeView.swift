@@ -77,9 +77,11 @@ struct MistakeView: View {
             }
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
+            .padding(.bottom, 36)
             .frame(maxWidth: .infinity)
             .adaptiveMaxWidth(900)
         }
+        .spRootTabClearance()
     }
 
     @ViewBuilder
@@ -295,6 +297,12 @@ struct MistakeView: View {
                 }
             }
             .spPageCanvas()
+            .navigationDestination(for: UUID.self) { id in
+                if let note = container.mistakeRepo.mistakeSets.first(where: { $0.id == id }) {
+                    MistakeSetDetailView(mistakeSet: note)
+                        .spHidesTabBar()
+                }
+            }
         }
         .sheet(isPresented: $showingAIQuizSetup) {
             AIQuizSetupView()

@@ -33,6 +33,7 @@ struct SessionGoalSheet: View {
                 .padding(16)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Set Goal".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

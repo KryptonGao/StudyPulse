@@ -105,6 +105,7 @@ struct ExamPlanResultView: View {
             .padding(.vertical, DesignToken.Spacing.large)
         }
         .spPageCanvas()
+        .spHidesTabBar()
     }
 
     private var heroCard: some View {

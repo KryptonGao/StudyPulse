@@ -285,6 +285,7 @@ struct HistorySummaryInline: View {
             NavigationStack {
                 StudyTimerHistoryList(timer: timer)
                     .spPageCanvas()
+        .spHidesTabBar()
                     .navigationTitle("Study History".localized())
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {

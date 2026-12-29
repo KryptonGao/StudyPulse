@@ -101,6 +101,7 @@ struct FlashcardSessionSummaryView: View {
         }
         .frame(maxWidth: 500)
         .spPageCanvas()
+        .spHidesTabBar()
         .onAppear {
             AchievementManager.shared.recordMistakeReviewed(count: stats.reviewed)
         }

@@ -55,6 +55,7 @@ struct TrendsView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
+            .spRootTabClearance()
             .spPageCanvas()
             .debugModeContainer()
             .debugLayoutBoundsAuto()

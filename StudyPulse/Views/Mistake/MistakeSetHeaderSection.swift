@@ -23,114 +23,109 @@ struct MistakeSetHeaderSection: View {
         guard let days = MistakeHomeEngine.daysUntilReview(mistake) else {
             return "mistake.v2.detail.notEnrolled".localized()
         }
+        if days == -1 { return "mistake.v2.detail.overdue.one".localized() }
         if days < 0 { return String(format: "mistake.v2.detail.overdue".localized(), -days) }
         if days == 0 { return "mistake.v2.detail.dueToday".localized() }
         return String(format: "mistake.v2.detail.dueIn".localized(), days)
     }
 
     var body: some View {
-        Section {
-            HStack(spacing: 12) {
-                MiniRing(progress: mistake.masteryScore, color: tintColor, lineWidth: 5, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(Int((mistake.masteryScore * 100).rounded()))%")
-                        .font(.system(.title3, design: .rounded, weight: .bold))
-                    Text(reviewCaption)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if let onReview {
-                    Button(action: onReview) {
-                        Text("mistake.v2.detail.reviewNow".localized())
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    MiniRing(progress: mistake.masteryScore, color: tintColor, lineWidth: 5, size: 52)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Int((mistake.masteryScore * 100).rounded()))%")
+                            .font(.system(.title2, design: .rounded, weight: .bold))
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                        Text(reviewCaption)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                }
-            }
-            .padding(.vertical, 4)
-        }
-
-        Section {
-            MasteryCurveView(
-                history: mistake.masteryHistory,
-                currentScore: mistake.masteryScore,
-                exposureCount: mistake.exposureCount,
-                createdAt: mistake.date,
-                tintColor: tintColor
-            )
-            .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
-            .listRowBackground(Color.clear)
-        }
-
-        // Basic Info Section
-        Section(header: Text("Details".localized())) {
-            HStack {
-                Text("Title".localized())
-                    .foregroundColor(.secondary)
-                Spacer()
-                Text(mistake.title)
-                    .fontWeight(.medium)
-            }
-
-            if !mistake.subject.isEmpty {
-                HStack {
-                    Text("Subject".localized())
-                        .foregroundColor(.secondary)
                     Spacer()
-                    Text(mistake.subject.localized())
-                        .fontWeight(.medium)
-                }
-            }
-
-            if !mistake.source.isEmpty {
-                HStack {
-                    Text("Source".localized())
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text(mistake.source)
-                }
-            }
-
-            HStack {
-                Text("Date".localized())
-                    .foregroundColor(.secondary)
-                Spacer()
-                Text(mistake.date.formatted(date: .abbreviated, time: .omitted))
-            }
-
-            // 难度自评
-            if mistake.difficulty > 0 {
-                HStack {
-                    Text("Difficulty".localized())
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    HStack(spacing: 2) {
-                        ForEach(1...5, id: \.self) { i in
-                            Image(systemName: i <= mistake.difficulty ? "star.fill" : "star")
-                                .font(.caption2)
-                                .foregroundStyle(i <= mistake.difficulty ? Color.orange : Color.gray.opacity(0.4))
+                    if let onReview {
+                        Button {
+                            Haptics.impact(.medium)
+                            onReview()
+                        } label: {
+                            Text("mistake.v2.detail.reviewNow".localized())
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         }
+                        .buttonStyle(.glassProminent)
+                        .buttonBorderShape(.capsule)
                     }
                 }
-            }
 
-            // 标签(只读)
-            if !mistake.tags.isEmpty {
-                HStack(alignment: .top) {
-                    Text("Tags".localized())
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    TagChipsView(tags: mistake.tags, compact: true)
-                        .frame(maxWidth: 240, alignment: .trailing)
+                MasteryCurveView(
+                    history: mistake.masteryHistory,
+                    currentScore: mistake.masteryScore,
+                    exposureCount: mistake.exposureCount,
+                    createdAt: mistake.date,
+                    tintColor: tintColor,
+                    showsHeader: false
+                )
+            }
+            .padding(14)
+            .spGlass(cornerRadius: 18)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Details".localized())
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
+
+                SPGlassGroupCard {
+                    SPGlassInfoRow(title: "Title".localized(), value: mistake.title)
+                    if !mistake.subject.isEmpty {
+                        SPRowDivider()
+                        SPGlassInfoRow(title: "Subject".localized(), value: mistake.subject.localized())
+                    }
+                    if !mistake.source.isEmpty {
+                        SPRowDivider()
+                        SPGlassInfoRow(title: "Source".localized(), value: mistake.source)
+                    }
+                    SPRowDivider()
+                    SPGlassInfoRow(
+                        title: "Date".localized(),
+                        value: mistake.date.formatted(date: .abbreviated, time: .omitted)
+                    )
+                    if mistake.difficulty > 0 {
+                        SPRowDivider()
+                        HStack {
+                            Text("Difficulty".localized())
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            HStack(spacing: 2) {
+                                ForEach(1...5, id: \.self) { i in
+                                    Image(systemName: i <= mistake.difficulty ? "star.fill" : "star")
+                                        .font(.caption)
+                                        .foregroundStyle(i <= mistake.difficulty ? Color.orange : Color.gray.opacity(0.4))
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 13)
+                    }
+                    if !mistake.tags.isEmpty {
+                        SPRowDivider()
+                        HStack(alignment: .top) {
+                            Text("Tags".localized())
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            TagChipsView(tags: mistake.tags, compact: true)
+                                .frame(maxWidth: 240, alignment: .trailing)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 13)
+                    }
+                    if let audioFileName = mistake.audioFileName {
+                        SPRowDivider()
+                        AudioPlaybackView(audioFileName: audioFileName, onDelete: nil)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                    }
                 }
-            }
-
-            // 语音备忘录
-            if let audioFileName = mistake.audioFileName {
-                AudioPlaybackView(audioFileName: audioFileName, onDelete: nil)
-                    .padding(.top, 4)
             }
         }
     }
@@ -150,9 +145,10 @@ struct MistakeSetHeaderSection: View {
         correctSolution: "顶点 (2, -1)",
         tags: ["跳步", "计算粗心"]
     )
-    List {
+    ScrollView {
         MistakeSetHeaderSection(mistake: m, tintColor: .blue)
+            .padding()
     }
-    .listStyle(.insetGrouped)
-    .spFormCanvas()
+    .spPageCanvas()
+    .spHidesTabBar()
 }

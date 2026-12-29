@@ -249,6 +249,7 @@ struct LLMSettingsView: View {
         }
         .listStyle(.insetGrouped)
         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .refreshable {
             if container.envManager.isCloudSessionLoggedIn {

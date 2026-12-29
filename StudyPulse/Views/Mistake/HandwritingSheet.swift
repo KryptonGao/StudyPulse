@@ -60,6 +60,7 @@ struct HandwritingSheet: View {
                 .padding(16)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Draw".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

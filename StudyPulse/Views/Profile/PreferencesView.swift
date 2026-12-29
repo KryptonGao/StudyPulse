@@ -24,6 +24,7 @@ struct PreferencesView: View {
                 restartSection
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle("Preferences".localized())
             .navigationBarTitleDisplayMode(.inline)
             .adaptiveMaxWidth(640)

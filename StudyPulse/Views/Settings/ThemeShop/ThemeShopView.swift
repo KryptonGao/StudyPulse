@@ -70,6 +70,7 @@ struct ThemeShopView: View {
             .padding(.vertical, 16)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("theme.shop.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

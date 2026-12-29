@@ -11,57 +11,66 @@ struct MistakeCorrectionPlanSection: View {
     }
 
     var body: some View {
-        Section("mistake.correction.section".localized()) {
-            if let summary {
-                if plan == nil || plan?.pattern != summary.pattern {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("mistake.correction.instruction".localized())
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        Button("mistake.correction.start".localized()) {
-                            plan = MistakeCorrectionPlanStore.shared.start(summary: summary)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("mistake.correction.section".localized())
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            Group {
+                if let summary {
+                    if plan == nil || plan?.pattern != summary.pattern {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("mistake.correction.instruction".localized())
+                                .font(.subheadline).foregroundStyle(.secondary)
+                            Button("mistake.correction.start".localized()) {
+                                plan = MistakeCorrectionPlanStore.shared.start(summary: summary)
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
-                        .buttonStyle(.borderedProminent)
-                    }
-                } else if let today {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text(String(format: "mistake.correction.day".localized(), today.dayIndex)).font(.headline)
-                            Spacer()
-                            Text((today.isCompleted ? "mistake.correction.completed" : "mistake.correction.inProgress").localized())
-                                .font(.caption)
-                                .foregroundStyle(today.isCompleted ? .green : .orange)
-                        }
-                        ForEach(today.mistakeIDs, id: \.self) { id in
-                            if let mistake = summary.relatedMistakes.first(where: { $0.id == id }) {
-                                Button {
-                                    MistakeCorrectionPlanStore.shared.toggle(mistakeID: id, on: today.dayIndex)
-                                    plan = MistakeCorrectionPlanStore.shared.plan
-                                } label: {
-                                    HStack {
-                                        Image(systemName: today.completedMistakeIDs.contains(id) ? "checkmark.circle.fill" : "circle")
-                                            .foregroundStyle(today.completedMistakeIDs.contains(id) ? .green : .secondary)
-                                        Text(mistake.title).lineLimit(1)
-                                        Spacer()
-                                        Text(String(format: "mistake.correction.mastery".localized(), Int(mistake.masteryScore * 100)))
-                                            .font(.caption).foregroundStyle(.secondary)
+                    } else if let today {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text(String(format: "mistake.correction.day".localized(), today.dayIndex)).font(.headline)
+                                Spacer()
+                                Text((today.isCompleted ? "mistake.correction.completed" : "mistake.correction.inProgress").localized())
+                                    .font(.caption)
+                                    .foregroundStyle(today.isCompleted ? .green : .orange)
+                            }
+                            ForEach(today.mistakeIDs, id: \.self) { id in
+                                if let mistake = summary.relatedMistakes.first(where: { $0.id == id }) {
+                                    Button {
+                                        MistakeCorrectionPlanStore.shared.toggle(mistakeID: id, on: today.dayIndex)
+                                        plan = MistakeCorrectionPlanStore.shared.plan
+                                    } label: {
+                                        HStack {
+                                            Image(systemName: today.completedMistakeIDs.contains(id) ? "checkmark.circle.fill" : "circle")
+                                                .foregroundStyle(today.completedMistakeIDs.contains(id) ? .green : .secondary)
+                                            Text(mistake.title).lineLimit(2)
+                                            Spacer()
+                                            Text(String(format: "mistake.correction.mastery".localized(), Int(mistake.masteryScore * 100)))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
                                     }
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
+                            }
+                            Divider()
+                            Text("mistake.correction.reflection".localized())
+                                .font(.caption).foregroundStyle(.secondary)
+                            HStack {
+                                reflectionButton("mistake.correction.yes".localized(), value: true, day: today.dayIndex)
+                                reflectionButton("mistake.correction.notYet".localized(), value: false, day: today.dayIndex)
                             }
                         }
-                        Divider()
-                        Text("mistake.correction.reflection".localized())
-                            .font(.caption).foregroundStyle(.secondary)
-                        HStack {
-                            reflectionButton("mistake.correction.yes".localized(), value: true, day: today.dayIndex)
-                            reflectionButton("mistake.correction.notYet".localized(), value: false, day: today.dayIndex)
-                        }
                     }
+                } else {
+                    Text("mistake.correction.empty".localized())
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
-            } else {
-                Text("mistake.correction.empty".localized())
-                    .font(.subheadline).foregroundStyle(.secondary)
             }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .spGlass(cornerRadius: 18)
         }
     }
 

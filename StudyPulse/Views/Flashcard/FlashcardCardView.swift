@@ -56,6 +56,7 @@ struct FlashcardCardView: View {
             withAnimation(.spring(response: 0.55, dampingFraction: 0.72)) {
                 isFlipped.toggle()
             }
+            Haptics.impact(.light)
         }
         .debugLayoutBoundsAuto()
     }

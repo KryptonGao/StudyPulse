@@ -138,6 +138,7 @@ struct DailyGoalsConfigView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .spPageCanvas()
+        .spHidesTabBar()
     }
 
     private func saveConfig() {
@@ -171,13 +172,18 @@ private struct StepperRow: View {
                 .frame(width: 30)
             Text(title)
                 .foregroundColor(.primary)
-            Spacer()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
+            Spacer(minLength: 8)
             Stepper("\(value) \(unit)", value: $value, in: range)
                 .labelsHidden()
             Text("\(value) \(unit)")
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundColor(.secondary)
-                .frame(minWidth: 56, alignment: .trailing)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(minWidth: 64, alignment: .trailing)
         }
     }
 }

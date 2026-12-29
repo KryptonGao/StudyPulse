@@ -77,6 +77,7 @@ struct PersistentStoreRecoveryView: View {
                 .frame(maxWidth: .infinity)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("数据恢复")
             .navigationBarTitleDisplayMode(.inline)
         }

@@ -52,6 +52,7 @@ struct AddGradeView: View {
                 importanceSection
             }
             .adaptiveForm()
+            .background { scoreAmbient }
             .navigationTitle("Add New Grade")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
@@ -101,16 +102,16 @@ private extension AddGradeView {
 
     var examAssociationPicker: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("关联考试".localized()).font(.headline)
-            examAssociationRow(title: "未归档".localized(), subtitle: "暂不关联考试".localized(), isSelected: viewModel.selectedExamID == nil) { viewModel.selectExam(nil) }
+            Text("addGrade.linkExam".localized()).font(.headline)
+            examAssociationRow(title: "addGrade.unfiled".localized(), subtitle: "addGrade.unfiled.hint".localized(), isSelected: viewModel.selectedExamID == nil) { viewModel.selectExam(nil) }
             ForEach(viewModel.examOptions) { option in
                 examAssociationRow(title: option.name, subtitle: "\(option.subjectText) · \(option.date.formatted(date: .abbreviated, time: .omitted))", isSelected: viewModel.selectedExamID == option.id) { viewModel.selectExam(option) }
             }
             if viewModel.examOptions.isEmpty {
-                Text("最近 3 个月内没有可关联的已结束考试".localized()).font(.footnote).foregroundStyle(.secondary).padding(.vertical, 8)
+                Text("addGrade.noLinkableExams".localized()).font(.footnote).foregroundStyle(.secondary).padding(.vertical, 8)
             }
             if !viewModel.isExamListExpanded {
-                Button("查看最近 3 个月的考试".localized()) {
+                Button("addGrade.showRecentExams".localized()) {
                     viewModel.isExamListExpanded = true
                 }
                 .font(.footnote)
@@ -225,17 +226,25 @@ private extension AddGradeView {
                     Text(String(format: "%d / 5".localized(), viewModel.importance)).foregroundColor(.secondary)
                 }
                 HStack {
-                    ForEach(1...5, id: \.self) { index in
-                        Image(systemName: index <= viewModel.importance ? "star.fill" : "star")
-                            .foregroundColor(index <= viewModel.importance ? .yellow : .gray)
-                            .font(.title3)
-                            .onTapGesture { viewModel.importance = index }
-                    }
+                    Spacer()
+                    SPStarRating(value: $viewModel.importance)
                 }
             }
         }
     }
     
+    /// 分数分段变化时，表单背后的环境光跟着变。
+    /// The form canvas shifts tint as the score moves between bands.
+    var scoreAmbient: some View {
+        let sample = viewModel.subjectScores.first
+        let full = sample.map { viewModel.fullScore(for: $0.subject) } ?? 100
+        let tint = scoreColor(sample?.score ?? 0, fullScore: full)
+        return tint.opacity(0.10)
+            .ignoresSafeArea()
+            .animation(.easeInOut(duration: 0.25), value: sample?.score ?? 0)
+            .allowsHitTesting(false)
+    }
+
     // 工具栏
     var toolbar: some ToolbarContent {
         Group {
@@ -296,6 +305,22 @@ struct ScoreControlView: View {
             Slider(value: $value, in: 0...Double(max), step: 0.5)
                 .tint(color)
         }
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(color.opacity(0.10))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(color.opacity(0.28), lineWidth: 1)
+                }
+        }
+        .animation(.easeInOut(duration: 0.22), value: color)
+        .onChange(of: value) { old, new in
+            let denom = Double(Swift.max(max, 1))
+            let oldBand = Int((old / denom) * 10)
+            let newBand = Int((new / denom) * 10)
+            if oldBand != newBand { Haptics.selection() }
+        }
     }
     
     private func increase() {
@@ -304,6 +329,7 @@ struct ScoreControlView: View {
                 value += value == Double(max) - 0.5 ? 0.5 : 1
             }
         }
+        Haptics.impact(.light)
     }
     
     private func decrease() {
@@ -312,6 +338,7 @@ struct ScoreControlView: View {
                 value -= value == 0.5 ? 0.5 : 1
             }
         }
+        Haptics.impact(.light)
     }
 }
 

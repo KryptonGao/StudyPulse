@@ -129,6 +129,7 @@ struct DiarySettingsView: View {
             .containerBackground(.clear, for: .navigation)
             .scrollContentBackground(.hidden)
             .spPageCanvas()
+        .spHidesTabBar()
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done".localized()) { dismiss() }

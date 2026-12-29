@@ -104,6 +104,7 @@ struct MistakePDFExportSheet: View {
                 summarySection
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle("Export PDF".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

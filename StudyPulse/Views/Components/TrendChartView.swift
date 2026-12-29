@@ -160,7 +160,11 @@ struct TrendChartView: View {
                                             let plot = geo[plotFrameAnchor]
                                             let xInPlot = value.location.x - plot.minX
                                             if let date: Date = proxy.value(atX: xInPlot) {
-                                                selectedGrade = nearestGrade(to: date)
+                                                let nearest = nearestGrade(to: date)
+                                                if nearest?.id != selectedGrade?.id {
+                                                    Haptics.selection()
+                                                }
+                                                selectedGrade = nearest
                                                 touchX = value.location.x
                                             }
                                         }
@@ -248,7 +252,11 @@ struct TrendChartView: View {
                                             let plot = geo[plotFrameAnchor]
                                             let xInPlot = value.location.x - plot.minX
                                             if let date: Date = proxy.value(atX: xInPlot) {
-                                                selectedGrade = nearestGrade(to: date)
+                                                let nearest = nearestGrade(to: date)
+                                                if nearest?.id != selectedGrade?.id {
+                                                    Haptics.selection()
+                                                }
+                                                selectedGrade = nearest
                                                 touchX = value.location.x
                                             }
                                         }
@@ -400,7 +408,11 @@ struct TrendChartView: View {
                                             let plot = geo[plotFrameAnchor]
                                             let xInPlot = value.location.x - plot.minX
                                             if let date: Date = proxy.value(atX: xInPlot) {
-                                                selectedGrade = nearestGrade(to: date)
+                                                let nearest = nearestGrade(to: date)
+                                                if nearest?.id != selectedGrade?.id {
+                                                    Haptics.selection()
+                                                }
+                                                selectedGrade = nearest
                                                 touchX = value.location.x
                                             }
                                         }

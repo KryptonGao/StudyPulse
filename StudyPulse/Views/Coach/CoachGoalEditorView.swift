@@ -152,6 +152,7 @@ private struct CoachSubjectEditorSheet: View {
                 }
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle("Edit subject".localized())
             .onChange(of: draft.subject) { _, newValue in
                 if let subject = container.subjectRepo.subjects.first(where: { $0.name == newValue }) {

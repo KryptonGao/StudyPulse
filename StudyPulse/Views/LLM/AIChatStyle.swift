@@ -309,7 +309,10 @@ struct AIChatEmptyState: View {
                 .scaledFont(size: 30, weight: .medium)
                 .foregroundStyle(.primary)
                 .frame(width: 72, height: 72)
-                .aiGlass(Circle())
+                .background(.regularMaterial, in: Circle())
+                .overlay {
+                    Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                }
             Text(title)
                 .font(.headline)
                 .multilineTextAlignment(.center)
@@ -321,7 +324,9 @@ struct AIChatEmptyState: View {
                     .padding(.horizontal, 32)
             }
             if case .notConfigured(let showsLink) = kind, showsLink {
-                NavigationLink(destination: LLMSettingsView()) {
+                NavigationLink {
+                    LLMSettingsView()
+                } label: {
                     Label("Open LLM Settings".localized(), systemImage: "gearshape")
                 }
                 .buttonStyle(.borderedProminent)

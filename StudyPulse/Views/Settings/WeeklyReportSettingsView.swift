@@ -67,6 +67,7 @@ struct WeeklyReportSettingsView: View {
             }
         }
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Learning Reports".localized())
         .navigationBarTitleDisplayMode(.inline)
         .containerBackground(.clear, for: .navigation)

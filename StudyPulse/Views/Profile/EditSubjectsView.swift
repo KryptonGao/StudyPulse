@@ -82,6 +82,7 @@ struct EditSubjectsView: View {
             }
         }
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Edit Subjects".localized())
         .navigationBarTitleDisplayMode(.inline)
         // 退出时持久化 profile + subjects

@@ -91,6 +91,7 @@ struct VoiceMemoRecordingSheet: View {
                 Spacer()
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("录音".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

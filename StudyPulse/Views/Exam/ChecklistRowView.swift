@@ -42,6 +42,7 @@ struct ChecklistRowView: View {
     }
     .listStyle(.insetGrouped)
     .spFormCanvas()
+        .spHidesTabBar()
 }
 
 #Preview("Mixed") {

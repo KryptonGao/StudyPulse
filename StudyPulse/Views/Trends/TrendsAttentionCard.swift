@@ -67,7 +67,7 @@ struct TrendsAttentionCard: View {
                     Button {
                         selectAppTab(.mistake)
                     } label: {
-                        Label(String(format: "trends.v2.action.review".localized(), insight.dueMistakes), systemImage: "book.fill")
+                        Label(reviewTitle(insight.dueMistakes), systemImage: "book.fill")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -91,6 +91,11 @@ struct TrendsAttentionCard: View {
                 .frame(width: 4)
                 .padding(.vertical, 16)
         }
+    }
+
+    private func reviewTitle(_ count: Int) -> String {
+        if count == 1 { return "trends.v2.action.review.one".localized() }
+        return String(format: "trends.v2.action.review".localized(), count)
     }
 
     private func reason(for insight: AttentionInsight) -> String {

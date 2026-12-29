@@ -273,6 +273,7 @@ struct ComprehensiveExamDetailView: View {
         .spFormCanvas()
         .scrollContentBackground(.hidden)
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle(currentExam.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

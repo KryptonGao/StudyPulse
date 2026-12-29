@@ -20,7 +20,8 @@ struct ExamAutopsyView: View {
             }.padding(.horizontal, DesignToken.Spacing.secondaryHorizontal).padding(.vertical, DesignToken.Spacing.large)
         }
         .spPageCanvas()
-        .navigationTitle("考试复盘")
+        .spHidesTabBar()
+        .navigationTitle("考试复盘".localized())
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
         .alert("复盘提示", isPresented: Binding(get: { vm.errorMessage != nil }, set: { if !$0 { vm.errorMessage=nil } })) { Button("好") { vm.errorMessage=nil } } message: { Text(vm.errorMessage ?? "") }
     }

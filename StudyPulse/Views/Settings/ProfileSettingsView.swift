@@ -123,6 +123,7 @@ struct ProfileSettingsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

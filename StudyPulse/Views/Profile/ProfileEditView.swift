@@ -95,6 +95,7 @@ struct ProfileEditView: View {
             }
         }
         .spFormCanvas()
+        .spHidesTabBar()
     }
 
     // MARK: - Sections

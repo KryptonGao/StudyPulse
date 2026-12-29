@@ -45,7 +45,17 @@ struct DiaryView: View {
         .navigationBarTitleDisplayMode(.large)
         .containerBackground(.clear, for: .navigation)
         .spPageCanvas()
+        .spHidesTabBar()
         .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    editingEntry = nil
+                    showingEditor = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("New Entry".localized())
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button {
@@ -65,15 +75,6 @@ struct DiaryView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                }
-            }
-            ToolbarItem(placement: .bottomBar) {
-                Button {
-                    editingEntry = nil
-                    showingEditor = true
-                } label: {
-                    Label("New Entry".localized(), systemImage: "plus.circle.fill")
-                        .font(.headline)
                 }
             }
         }

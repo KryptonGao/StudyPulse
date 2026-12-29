@@ -176,7 +176,7 @@ struct HomeProgressSection: View {
                     Text(suggestion.description)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
@@ -221,6 +221,7 @@ struct HomeProgressSection: View {
                     .padding(DesignToken.Spacing.large)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Study Suggestions".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

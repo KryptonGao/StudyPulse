@@ -125,6 +125,7 @@ struct MemoryClimateDetailView: View {
             .padding(20)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("memory.climate.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

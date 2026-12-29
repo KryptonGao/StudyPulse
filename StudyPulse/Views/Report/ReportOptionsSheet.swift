@@ -112,6 +112,7 @@ struct ReportOptionsSheet: View {
                 }
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle("Report Options".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

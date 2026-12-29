@@ -36,6 +36,7 @@ struct SessionGoalRetroSheet: View {
                 .padding(16)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Session Complete".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -478,6 +478,7 @@ struct ScorePredictionDetailView: View {
                 .padding(.vertical, 16)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Target Plan".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

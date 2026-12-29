@@ -65,6 +65,7 @@ struct DiaryEntryEditView: View {
                 }
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(isNew ? "New Diary Entry".localized() : "Edit Diary Entry".localized())
             .navigationBarTitleDisplayMode(.inline)
             .containerBackground(.clear, for: .navigation)

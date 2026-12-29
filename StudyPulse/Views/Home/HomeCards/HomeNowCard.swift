@@ -25,6 +25,7 @@ struct HomeNowCard: View {
     @Environment(AchievementManager.self) private var achievementManager
     @Environment(StudyTimerManager.self) private var timer
     @State private var showingTimer = false
+    @State private var showsUpcoming = false
 
     private var accent: Color { container.envManager.effectiveAccentColor }
     private var candidates: [DailyPlanItem] { viewModel.planCandidates }
@@ -44,6 +45,15 @@ struct HomeNowCard: View {
                 .tracking(0.5)
 
             headline
+                .id(current?.id)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .move(edge: .trailing)),
+                    removal: .opacity.combined(with: .move(edge: .leading))
+                ))
+            if showsUpcoming {
+                upcomingActions
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
             actions
 
             if showsRings {
@@ -55,6 +65,7 @@ struct HomeNowCard: View {
             }
         }
         .spSurface(padding: 16)
+        .animation(.spring(response: 0.38, dampingFraction: 0.78), value: candidateIndex)
         .background(alignment: .topTrailing) { glow }
         .fullScreenCover(isPresented: $showingTimer) {
             StudyTimerView()
@@ -89,6 +100,36 @@ struct HomeNowCard: View {
         .disabled(current == nil)
     }
 
+    private var upcomingActions: some View {
+        let start = candidates.isEmpty ? 0 : (candidateIndex + 1) % candidates.count
+        let preview = (0..<min(2, max(0, candidates.count - 1))).map { offset in
+            candidates[(start + offset) % candidates.count]
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(preview) { item in
+                Button {
+                    Haptics.selection()
+                    onOpenItem(item)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.turn.down.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(accent)
+                        Text(item.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .spGlass(cornerRadius: 14, interactive: true)
+                }
+                .buttonStyle(SPPressStyle())
+            }
+        }
+    }
+
     private var reason: String {
         guard let current else { return "Pick something to study or add a routine.".localized() }
         if lightDay, !viewModel.minimalPlan.reason.isEmpty {
@@ -104,6 +145,8 @@ struct HomeNowCard: View {
             Button(action: startOrContinue) {
                 Label(primaryTitle, systemImage: isTimerActive ? "timer" : "play.fill")
                     .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassProminent)
@@ -111,7 +154,22 @@ struct HomeNowCard: View {
 
             if candidates.count > 1 {
                 Button {
-                    withAnimation(.snappy) { candidateIndex = (candidateIndex + 1) % candidates.count }
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        showsUpcoming.toggle()
+                    }
+                    Haptics.selection()
+                } label: {
+                    Image(systemName: showsUpcoming ? "chevron.up" : "chevron.down")
+                        .frame(minHeight: 24)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .accessibilityLabel("home.v2.now.another".localized())
+
+                Button {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        candidateIndex = (candidateIndex + 1) % candidates.count
+                    }
                     Haptics.selection()
                 } label: {
                     Image(systemName: "arrow.triangle.2.circlepath")

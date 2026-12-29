@@ -115,6 +115,7 @@ struct TodoView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
+            .spRootTabClearance()
         } else {
             agendaContent
         }
@@ -204,6 +205,7 @@ struct TodoView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
+            .spRootTabClearance()
         }
     }
 
@@ -565,15 +567,12 @@ private struct TodoViewSheetsAndDestinations: ViewModifier {
             }
             .navigationDestination(item: $viewModel.selectedExam) { exam in
                 ExamDetailView(examId: exam.id)
-                    .background(Color(.systemBackground))
             }
             .navigationDestination(item: $viewModel.selectedComprehensive) { exam in
                 ComprehensiveExamDetailView(exam: exam)
-                    .background(Color(.systemBackground))
             }
             .navigationDestination(item: $viewModel.selectedTask) { task in
                 TaskDetailView(task: task)
-                    .background(Color(.systemBackground))
             }
     }
 

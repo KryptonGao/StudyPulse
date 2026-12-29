@@ -49,6 +49,7 @@ struct CoachView: View {
                         AIChatEmptyState(kind: .notConfigured())
                             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
                     }
+                    .spRootTabClearance()
                 } else if viewModel.goals.isEmpty && allChats.isEmpty {
                     firstRun
                 } else {
@@ -162,13 +163,15 @@ struct CoachView: View {
                 )
                 Button("Create Goal".localized()) { showingGoalForm = true }
                     .buttonStyle(.glassProminent)
-                askSection
+                askPrompts
                 quotaRow
             }
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
             .adaptiveMaxWidth(720)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { askComposerDock }
+        .spRootTabClearance()
     }
 
     private var room: some View {
@@ -176,16 +179,17 @@ struct CoachView: View {
             VStack(alignment: .leading, spacing: DesignToken.Spacing.section) {
                 if let goal = viewModel.selectedGoal { goalHero(goal) }
                 if !todayPlan.isEmpty { todaySection }
-                askSection
+                askPrompts
                 conversationsSection
                 otherGoalsSection
                 quotaRow
             }
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
-            .padding(.bottom, 28)
             .adaptiveMaxWidth(720)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { askComposerDock }
+        .spRootTabClearance()
         .refreshable { await container.envManager.refreshCloudQuota() }
     }
 
@@ -310,7 +314,7 @@ struct CoachView: View {
 
     // MARK: - 问教练 / Ask
 
-    private var askSection: some View {
+    private var askPrompts: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("coach.v2.ask".localized())
             AIPromptChips(prompts: [
@@ -319,20 +323,32 @@ struct CoachView: View {
                 "coach.v2.prompt.3".localized()
             ]) { prompt in openNewChat(goal: viewModel.selectedGoal, prompt: prompt) }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button { openNewChat(goal: viewModel.selectedGoal, prompt: nil) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "sparkles").foregroundStyle(.purple)
-                    Text("coach.v2.ask.placeholder".localized()).foregroundStyle(.secondary)
-                    Spacer()
-                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(.purple)
-                }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 48)
-                .glassEffect(.regular.interactive(), in: Capsule())
-            }
-            .buttonStyle(.plain)
         }
+    }
+
+    /// 提问条停在悬浮 TabBar 上方，避免被一级页底部留白裁掉。
+    /// The ask field stays above the floating tab bar so root clearance cannot clip it.
+    private var askComposerDock: some View {
+        askComposer
+            .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+            .adaptiveMaxWidth(720)
+    }
+
+    private var askComposer: some View {
+        Button { openNewChat(goal: viewModel.selectedGoal, prompt: nil) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "sparkles").foregroundStyle(.purple)
+                Text("coach.v2.ask.placeholder".localized()).foregroundStyle(.secondary)
+                Spacer()
+                Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(.purple)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .glassEffect(.regular.interactive(), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 对话 / Conversations
@@ -605,6 +621,7 @@ private struct CoachChatListView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(goal.title)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

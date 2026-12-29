@@ -136,6 +136,7 @@ struct MoodTrendChartView: View {
             .navigationBarTitleDisplayMode(.inline)
             .containerBackground(.clear, for: .navigation)
             .spPageCanvas()
+        .spHidesTabBar()
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done".localized()) { dismiss() }

@@ -175,6 +175,7 @@ struct AvatarEditView: View {
         }
         .adaptiveMaxWidth(480)
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("Change Avatar".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

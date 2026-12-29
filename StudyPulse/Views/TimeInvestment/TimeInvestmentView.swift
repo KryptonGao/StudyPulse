@@ -60,6 +60,7 @@ struct TimeInvestmentView: View {
             .padding(.vertical, DesignToken.Spacing.large)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("time.investment.title".localized())
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
@@ -628,6 +629,8 @@ private struct TimeInvestmentProjectDetailView: View {
                 }
             }
         }
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(subject.name)
     }
 

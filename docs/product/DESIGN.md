@@ -23,9 +23,10 @@
    performance at a glance, not just on tap.
 6. **Liquid Glass.** Every page, detail screen, form, and sheet sits on a
    soft ambient canvas and uses native `glassEffect` surfaces, interactive
-   glass controls, and the system Liquid Glass tab bar. Text stays
-   high-contrast in light and dark. Reduce Transparency and image/PDF
-   export fall back to opaque surfaces.
+   glass controls, and the system Liquid Glass tab bar. Grouped rows share
+   one rounded glass container. Pushed pages hide the tab bar so it cannot
+   cover content. Text stays high-contrast in light and dark. Reduce
+   Transparency and image/PDF export fall back to opaque surfaces.
 
 ---
 
@@ -35,10 +36,16 @@
 semantic type). `Views/Components/SPChrome.swift` is the app-wide
 surface kit: `SPAmbientBackground`, `spPageCanvas()`, `spFormCanvas()`,
 `spSurface()`, `spListSurface()`, `SPGlassGroup`, `SPSectionHeader`,
-`SPMetric`, `SPRowDivider`. Glass is drawn on a clear background so
-labels stay sharp in light and dark mode. Default `.cardSkin()` now
-uses the same glass surface; Theme Shop previews still render explicit
-skins.
+`SPMetric`, `SPRowDivider`, `SPGlassGroupCard`, `SPStarRating`,
+`spHidesTabBar()`, and `spRootTabClearance()`. Glass is drawn on a
+clear background so labels stay sharp in light and dark mode. Grouped
+detail rows share one rounded container with hairline dividers. Pushed
+pages hide the tab bar. Root tabs keep the last scroll item above the
+floating tab bar. That clearance lives on the root scroll view, so a
+pushed detail page still uses the full screen. Mistake detail keeps the
+AI action bar below the scroll area so the bar never covers the question.
+Default `.cardSkin()` now uses the same glass surface; Theme Shop
+previews still render explicit skins.
 
 Shared tokens:
 

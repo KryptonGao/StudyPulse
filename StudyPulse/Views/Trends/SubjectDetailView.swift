@@ -90,6 +90,7 @@ struct SubjectDetailView: View {
             .padding(.vertical)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle(container.displayName(for: subject))
         .navigationBarTitleDisplayMode(.large)
         .adaptiveMaxWidth(960)

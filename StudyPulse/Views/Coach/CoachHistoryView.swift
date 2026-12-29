@@ -51,6 +51,7 @@ struct CoachHistoryView: View {
                 }
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle("Coach History".localized())
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done".localized()) { dismiss() } } }
         }

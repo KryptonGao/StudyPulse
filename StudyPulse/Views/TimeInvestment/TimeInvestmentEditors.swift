@@ -108,6 +108,7 @@ struct TimeInvestmentSubjectEditor: View {
                 }
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(
                 editing == nil
                     ? "time.investment.addProject".localized()

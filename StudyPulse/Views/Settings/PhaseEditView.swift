@@ -61,6 +61,7 @@ struct PhaseEditView: View {
                 goalsSection
             }
             .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(isEditing
                              ? "Edit Phase".localized()
                              : "New Phase".localized())

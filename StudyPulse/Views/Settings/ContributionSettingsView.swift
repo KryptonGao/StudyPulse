@@ -101,6 +101,7 @@ struct ContributionSettingsView: View {
             }
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

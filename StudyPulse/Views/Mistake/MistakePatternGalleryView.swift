@@ -74,6 +74,7 @@ struct MistakePatternGalleryView: View {
             .padding(.vertical)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("mistake.pattern.gallery.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

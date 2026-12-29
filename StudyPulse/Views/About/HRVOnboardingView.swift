@@ -73,6 +73,7 @@ struct HRVOnboardingView: View {
                 .padding(.bottom, 32)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

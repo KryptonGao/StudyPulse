@@ -88,6 +88,7 @@ struct StudySessionReviewSheet: View {
                 .padding(16)
             }
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Session Review".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

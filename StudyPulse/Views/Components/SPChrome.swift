@@ -45,7 +45,9 @@ struct SPAmbientBackground: View {
 
 extension View {
     /// 页面画布：透明导航底 + 氛围光。玻璃表面叠在这层之上。
+    /// 推入的二级页默认收起底部 TabBar，避免压住正文。
     /// Page canvas: clear navigation chrome plus ambient light for glass to refract.
+    /// Pushed pages hide the tab bar so it cannot cover content.
     func spPageCanvas() -> some View {
         self
             .background { SPAmbientBackground() }
@@ -63,6 +65,25 @@ extension View {
             .containerBackground(.clear, for: .navigation)
     }
 
+    /// 推入的二级页收起底部 TabBar，避免压住正文和悬浮操作。
+    /// Pushed pages hide the tab bar so it cannot cover content or floating actions.
+    func spHidesTabBar() -> some View {
+        self.toolbar(.hidden, for: .tabBar)
+    }
+
+    /// 一级页滚动区停在悬浮 TabBar 上方，正文和主按钮不会被挡住。
+    /// 只加在一级页自己的 ScrollView / List 上。
+    /// 不要加在 NavigationStack 外面：推入的详情页会一起被缩短，
+    /// 底部操作栏就会停在屏幕中段并压住正文。
+    /// Root scroll areas stop above the floating tab bar, so body text and
+    /// primary actions stay fully visible.
+    /// Apply this only to the root page's own scroll view or list.
+    /// Do not pad the NavigationStack itself: pushed pages would shrink with it,
+    /// and a bottom action bar would sit mid-screen on top of the content.
+    func spRootTabClearance() -> some View {
+        modifier(SPRootTabClearanceModifier())
+    }
+
     /// Sheet / 全屏弹层画布：氛围光铺满呈现背景，内容保持高对比。
     /// Sheet canvas: ambient light fills the presentation background while
     /// content stays high-contrast.
@@ -72,13 +93,12 @@ extension View {
             .presentationBackground { SPAmbientBackground() }
     }
 
-    /// 列表行玻璃底，浅色/深色都保持文字可读。
-    /// Glass list-row fill that keeps labels readable in light and dark mode.
+    /// 列表行底：同一分组共用系统圆角容器，不再给每一行单独铺底。
+    /// 自定义行背景会让分组里的每一行各自成块，上下拼出双接缝。
+    /// List-row fill: rows in a section keep the grouped container.
+    /// A custom row fill makes each row its own block and leaves double seams.
     func spGlassListRow() -> some View {
-        self.listRowBackground(
-            Color.clear
-                .spGlass(cornerRadius: 12)
-        )
+        self
     }
 
     /// 内容玻璃卡。文字保持 primary，避免玻璃发灰。
@@ -100,6 +120,30 @@ extension View {
     @ViewBuilder
     func spGlass(cornerRadius: CGFloat, interactive: Bool = false) -> some View {
         modifier(SPGlassModifier(cornerRadius: cornerRadius, interactive: interactive))
+    }
+}
+
+/// iPhone 悬浮 TabBar 顶边大约在屏幕底部上方 83pt。
+/// 一级页滚动区必须停在这条线之上，否则首屏卡片和按钮会画进栏里。
+/// 96pt 留出栏上方的空隙，同时 Coach 提问条仍留在可滚动区域内。
+/// The floating tab bar starts about 83pt above the bottom of the screen.
+/// Root scroll areas stop above that line so first-screen cards and buttons
+/// are not drawn into the bar. 96pt leaves a small gap above the bar, and
+/// the Coach ask field stays inside the scrollable area.
+private struct SPRootTabClearanceModifier: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        if sizeClass == .regular {
+            content
+        } else {
+            VStack(spacing: 0) {
+                content
+                Color.clear
+                    .frame(height: 96)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 
@@ -230,6 +274,96 @@ struct SPPressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
             .animation(.snappy(duration: 0.18), value: configuration.isPressed)
+    }
+}
+
+/// 分组玻璃卡：多行共用一个圆角容器，行间只用细分割线。
+/// Grouped glass card: several rows share one rounded container, separated by hairlines.
+struct SPGlassGroupCard<Content: View>: View {
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content
+        }
+        .spGlass(cornerRadius: DesignToken.CornerRadius.card)
+    }
+}
+
+struct SPGlassInfoRow: View {
+    let title: String
+    var value: String? = nil
+    var valueTint: Color = .primary
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            if let value {
+                Text(value)
+                    .fontWeight(.medium)
+                    .foregroundStyle(valueTint)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+    }
+}
+
+/// 可点按 / 滑动调节的星级。
+/// Tappable and draggable star rating.
+struct SPStarRating: View {
+    @Binding var value: Int
+    var max: Int = 5
+    var tint: Color = .yellow
+    @State private var bounce = 0
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(1...max, id: \.self) { index in
+                Image(systemName: index <= value ? "star.fill" : "star")
+                    .font(.title3)
+                    .foregroundStyle(index <= value ? tint : Color.secondary.opacity(0.45))
+                    .scaleEffect(bounce == index ? 1.22 : 1)
+                    .animation(.spring(response: 0.28, dampingFraction: 0.55), value: bounce)
+                    .onTapGesture { set(index) }
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { drag in
+                    let width = CGFloat(max) * 28
+                    let raw = Int((drag.location.x / width) * CGFloat(max)) + 1
+                    set(min(max, Swift.max(1, raw)))
+                }
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Importance".localized())
+        .accessibilityValue("\(value)")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: set(min(max, value + 1))
+            case .decrement: set(Swift.max(1, value - 1))
+            default: break
+            }
+        }
+    }
+
+    private func set(_ next: Int) {
+        guard next != value else { return }
+        value = next
+        bounce = next
+        Haptics.selection()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            if bounce == next { bounce = 0 }
+        }
     }
 }
 

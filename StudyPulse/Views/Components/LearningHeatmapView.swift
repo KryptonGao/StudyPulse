@@ -539,6 +539,7 @@ private struct HeatmapDayDetailSheet: View {
         .padding()
     }
     .spPageCanvas()
+        .spHidesTabBar()
     .environment(RepositoryContainer())
     .environment(AchievementManager.shared)
 }

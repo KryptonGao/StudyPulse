@@ -61,6 +61,7 @@ struct DebugCacheView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("debug.stateAndCache".localized())
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -137,9 +137,9 @@ struct ChipBar<ID: Hashable>: View {
                     }
                 }
             }
-            .padding(.horizontal, DesignToken.Spacing.tiny)
+            .padding(.horizontal, DesignToken.Spacing.small)
+            .padding(.vertical, 2)
         }
-        .scrollClipDisabled()
     }
 
     private func chip(_ item: ChipItem<ID>) -> some View {
@@ -190,7 +190,9 @@ struct StatTile: View {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

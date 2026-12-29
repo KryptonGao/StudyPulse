@@ -59,6 +59,7 @@ struct BackupRestoreView: View {
             }
         }
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Full Backup & Restore".localized())
         .fileExporter(
             isPresented: $viewModel.showExporter,

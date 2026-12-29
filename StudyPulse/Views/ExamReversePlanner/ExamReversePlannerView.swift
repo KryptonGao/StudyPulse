@@ -175,6 +175,7 @@ struct ExamReversePlannerView: View {
             .padding(.vertical, DesignToken.Spacing.large)
         }
         .spPageCanvas()
+        .spHidesTabBar()
     }
 
     private var editorView: some View {

@@ -15,6 +15,7 @@ struct TrendsOverviewCard: View {
     @Binding var mode: TrendsDisplayMode
 
     @Environment(RepositoryContainer.self) private var container
+    @State private var scrubPoint: OverallTrendPoint?
 
     private var trend: OverallTrend { mode == .score ? viewModel.overall : viewModel.overallRank }
     private var tint: Color { container.envManager.effectiveAccentColor }
@@ -139,6 +140,48 @@ struct TrendsOverviewCard: View {
                 }
             }
             .frame(height: 150)
+            .chartOverlay { proxy in
+                GeometryReader { geo in
+                    Rectangle()
+                        .fill(.clear)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    guard let plotAnchor = proxy.plotFrame else { return }
+                                    let origin = geo[plotAnchor].origin
+                                    let x = value.location.x - origin.x
+                                    guard let date: Date = proxy.value(atX: x) else { return }
+                                    let nearest = trend.points.min {
+                                        abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
+                                    }
+                                    if nearest?.id != scrubPoint?.id {
+                                        scrubPoint = nearest
+                                        Haptics.selection()
+                                    }
+                                }
+                                .onEnded { _ in
+                                    scrubPoint = nil
+                                }
+                        )
+                }
+            }
+            .overlay(alignment: .top) {
+                if let scrubPoint {
+                    VStack(spacing: 2) {
+                        Text(scrubPoint.date.formatted(.dateTime.month().day()))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Text(mode == .score ? String(format: "%.1f", scrubPoint.value) : String(format: "%.0f", scrubPoint.value))
+                            .font(.subheadline.weight(.bold))
+                            .monospacedDigit()
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .spGlass(cornerRadius: 12)
+                    .padding(.top, 4)
+                }
+            }
             .accessibilityLabel(Text(summaryLine))
         } else {
             Text("trends.v2.empty.chart".localized())

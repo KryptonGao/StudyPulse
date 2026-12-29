@@ -31,6 +31,7 @@ struct UserAgreementView: View {
             }
             .adaptiveMaxWidth(720)
             .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("User Agreement".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

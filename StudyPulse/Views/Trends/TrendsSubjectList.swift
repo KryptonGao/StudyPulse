@@ -58,7 +58,8 @@ private struct SubjectRowView: View {
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             MiniSparkline(values: sparkValues, color: color)

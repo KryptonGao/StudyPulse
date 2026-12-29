@@ -126,6 +126,7 @@ struct AppearanceSettingsView: View {
          }
          .listStyle(.insetGrouped)
          .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

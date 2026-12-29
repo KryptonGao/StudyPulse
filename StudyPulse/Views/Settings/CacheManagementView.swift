@@ -87,6 +87,7 @@ struct CacheManagementView: View {
         }
         .listStyle(.insetGrouped)
         .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Cache Management".localized())
         .navigationBarTitleDisplayMode(.inline)
         .task {

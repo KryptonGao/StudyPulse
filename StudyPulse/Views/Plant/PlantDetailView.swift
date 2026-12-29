@@ -52,6 +52,7 @@ struct PlantDetailView: View {
             .padding(.vertical, 16)
         }
         .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("plant.detail.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

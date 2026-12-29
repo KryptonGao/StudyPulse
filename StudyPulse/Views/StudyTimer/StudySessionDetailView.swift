@@ -58,6 +58,7 @@ struct StudySessionDetailView: View {
                         .padding(16)
                     }
                     .spPageCanvas()
+        .spHidesTabBar()
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
