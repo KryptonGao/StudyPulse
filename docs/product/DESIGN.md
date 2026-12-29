@@ -21,9 +21,9 @@
    a real sidebar + multi-column layout.
 5. **Numbers carry meaning.** Score colours and chart scales communicate
    performance at a glance, not just on tap.
-6. **One surface language.** First-layer pages share `SPChrome`: opaque
-   canvas, hairline surfaces, section headers, and list rows. Nested card
-   stacks and translucent grouped grey are reserved for deeper flows.
+6. **Liquid Glass.** First-layer pages sit on a soft ambient canvas and
+   use native `glassEffect` surfaces, interactive glass controls, and the
+   system Liquid Glass tab bar. Text stays high-contrast in light and dark.
 
 ---
 
@@ -31,15 +31,17 @@
 
 `Managers/Core/DesignToken.swift` is the token source (spacing, radius,
 semantic type). `Views/Components/SPChrome.swift` is the first-layer
-surface kit: `spPageCanvas()`, `spSurface()`, `spListSurface()`,
-`SPSectionHeader`, `SPMetric`, `SPRowDivider`.
+surface kit: `SPAmbientBackground`, `spPageCanvas()`, `spSurface()`,
+`spListSurface()`, `SPGlassGroup`, `SPSectionHeader`, `SPMetric`,
+`SPRowDivider`. Glass is drawn on a clear background so labels stay
+sharp in light and dark mode.
 
 First-layer tokens:
 
 | Token | Value | Use |
 |-------|-------|-----|
-| Canvas | `systemBackground` | Page background, light and dark |
-| Surface | `secondarySystemBackground` + hairline | Cards and lists |
+| Canvas | Ambient gradient | Page background behind glass |
+| Surface | `glassEffect(.regular)` | Cards, lists, chips |
 | Card radius | 18 pt | First-layer surfaces |
 | Section gap | 28 pt | Vertical rhythm between zones |
 | Page inset | 20 pt iPhone / 28 pt iPad | Outer padding |

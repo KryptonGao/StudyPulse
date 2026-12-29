@@ -259,7 +259,7 @@ struct MistakeView: View {
             }
             // iOS 26+ 上让 nav bar 背景透明
             // On iOS 26+ make the nav bar background transparent.
-            .containerBackground(SPCanvas.background, for: .navigation)
+            .containerBackground(.clear, for: .navigation)
             .debugModeContainer()
             .debugLayoutBoundsAuto()
             .navigationTitle("Mistakes".localized())

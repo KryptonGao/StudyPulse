@@ -55,6 +55,7 @@ struct ContentView: View {
                 iPhoneTabLayout(selectedTab: $selectedTab, container: container)
             }
         }
+        .background { SPAmbientBackground() }
         .tint(container.envManager.effectiveAccentColor)
         .environment(\.selectAppTab) { selectedTab = $0 }
         .overlay(alignment: .top) {
@@ -230,8 +231,8 @@ struct iPhoneTabLayout: View {
                 .tabItem { Label(AppTab.coach.title, systemImage: AppTab.coach.icon) }
                 .tag(AppTab.coach)
         }
-        .toolbarBackground(.visible, for: .tabBar)
-        .toolbarBackground(SPCanvas.background, for: .tabBar)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .toolbarBackground(.hidden, for: .tabBar)
     }
 
 }

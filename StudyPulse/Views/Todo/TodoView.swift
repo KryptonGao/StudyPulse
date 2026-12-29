@@ -220,7 +220,7 @@ struct TodoView: View {
         Group {
             if entry.isExamLike {
                 HStack(alignment: .top, spacing: 10) {
-                    Color.clear.frame(width: 54, height: 1)
+                    Color.clear.frame(width: 68, height: 1)
                     TodoExamCard(
                         entry: entry,
                         onTap: { tapped(entry) },

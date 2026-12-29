@@ -75,26 +75,12 @@ struct PhaseSelectorView: View {
                 Image(systemName: "chevron.down")
                     .scaledFont(size: 9, weight: .bold)
             }
-            .foregroundColor(container.envManager.activePhaseId == nil
-                             ? Color.secondary
+            .foregroundStyle(container.envManager.activePhaseId == nil
+                             ? Color.primary
                              : container.envManager.effectiveAccentColor)
             .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(
-                Capsule()
-                    .fill(container.envManager.activePhaseId == nil
-                          ? Color.secondary.opacity(0.12)
-                          : container.envManager.effectiveAccentColor.opacity(0.15))
-            )
-            .overlay(
-                Capsule()
-                    .strokeBorder(
-                        container.envManager.activePhaseId == nil
-                            ? Color.secondary.opacity(0.25)
-                            : container.envManager.effectiveAccentColor.opacity(0.35),
-                        lineWidth: 0.5
-                    )
-            )
+            .padding(.vertical, 6)
+            .glassEffect(.regular.interactive(), in: Capsule())
         }
         .accessibilityLabel(Text("Study Phase".localized()))
     }

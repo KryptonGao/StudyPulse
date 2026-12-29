@@ -46,36 +46,48 @@ struct TodoWeekStrip: View {
     let days: [TodoWeekDay]
     let selected: Date?
     let onSelect: (Date) -> Void
+    @Namespace private var glassNS
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(days) { day in
-                let on = selected.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false
-                Button { onSelect(day.date) } label: {
-                    VStack(spacing: 4) {
-                        Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(on ? Color.white.opacity(0.9) : .secondary)
-                        Text("\(Calendar.current.component(.day, from: day.date))")
-                            .font(.body.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(on ? Color.white : (day.isToday ? Color.accentColor : Color.primary))
-                        HStack(spacing: 3) {
-                            ForEach(Array(day.kinds.enumerated()), id: \.offset) { _, kind in
-                                Circle().fill(on ? Color.white : kind.dotColor).frame(width: 5, height: 5)
+        SPGlassGroup(spacing: 6) {
+            HStack(spacing: 0) {
+                ForEach(days) { day in
+                    let on = selected.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false
+                    Button {
+                        onSelect(day.date)
+                        Haptics.selection()
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(on ? Color.white.opacity(0.92) : .secondary)
+                            Text("\(Calendar.current.component(.day, from: day.date))")
+                                .font(.body.weight(.bold))
+                                .monospacedDigit()
+                                .foregroundStyle(on ? Color.white : (day.isToday ? Color.accentColor : Color.primary))
+                            HStack(spacing: 3) {
+                                ForEach(Array(day.kinds.enumerated()), id: \.offset) { _, kind in
+                                    Circle().fill(on ? Color.white : kind.dotColor).frame(width: 5, height: 5)
+                                }
+                            }
+                            .frame(height: 5)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background {
+                            if on {
+                                Color.clear
+                                    .glassEffect(.regular.tint(Color.accentColor).interactive(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .glassEffectID(day.id, in: glassNS)
                             }
                         }
-                        .frame(height: 5)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color.clear), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).month().day()))
+                    .accessibilityValue(String(format: "todo.v2.week.count".localized(), day.count))
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).month().day()))
-                .accessibilityValue(String(format: "todo.v2.week.count".localized(), day.count))
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(6)
@@ -173,10 +185,10 @@ struct TodoAgendaRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .trailing, spacing: 2) {
-                Text(timeText).font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text(timeText).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 if !timeSub.isEmpty { Text(timeSub).font(.caption2).foregroundStyle(.secondary) }
             }
-            .frame(width: 54, alignment: .trailing)
+            .frame(width: 68, alignment: .trailing)
             .padding(.top, 12)
 
             HStack(spacing: 10) {
@@ -208,11 +220,7 @@ struct TodoAgendaRow: View {
                     .fill(entry.agendaColor)
                     .frame(width: 4)
             }
-            .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(SPCanvas.hairline, lineWidth: 1)
-            }
+            .spGlass(cornerRadius: 16)
             .opacity(entry.isCompleted ? 0.55 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .onTapGesture(perform: onTap)
@@ -295,11 +303,7 @@ struct TodoExamCard: View {
                 .fill(entry.agendaColor)
                 .frame(width: 4)
         }
-        .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(SPCanvas.hairline, lineWidth: 1)
-        }
+        .spGlass(cornerRadius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onTapGesture(perform: onTap)
     }

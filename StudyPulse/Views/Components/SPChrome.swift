@@ -2,56 +2,116 @@
 //  SPChrome.swift
 //  StudyPulse
 //
-//  一级页面共用的阅读优先外观：画布、表面、区块标题、指标、列表行、主按钮。
-//  Shared reading-first chrome for the five top-level pages.
+//  一级页面的 Liquid Glass 外观：氛围背景、玻璃表面、区块标题、指标。
+//  Liquid Glass chrome for the five top-level pages.
 //
 
 import SwiftUI
 
-// MARK: - Canvas
+// MARK: - Ambient canvas
 
-enum SPCanvas {
-    /// 页面底色：系统背景，保证明暗模式对比，不再用半透明 grouped 灰。
-    static var background: Color { Color(.systemBackground) }
+/// 柔和氛围光，让玻璃有东西可折射。明暗模式都保持文字对比。
+/// Soft ambient light so glass has something to refract, without washing out text.
+struct SPAmbientBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(RepositoryContainer.self) private var container
 
-    /// 内容表面：次级背景，与画布形成一层清晰层级。
-    static var surface: Color { Color(.secondarySystemBackground) }
-
-    /// 更浅的嵌套表面（指标格、chip 未选中）。
-    static var inset: Color { Color(.tertiarySystemBackground) }
-
-    static var hairline: Color { Color(.separator).opacity(0.55) }
+    var body: some View {
+        let accent = container.envManager.effectiveAccentColor
+        let hour = Calendar.current.component(.hour, from: Date())
+        let warm = hour < 11 || hour >= 18
+        ZStack {
+            (colorScheme == .dark ? Color(red: 0.06, green: 0.07, blue: 0.10) : Color(red: 0.94, green: 0.95, blue: 0.98))
+            Circle()
+                .fill(accent.opacity(colorScheme == .dark ? 0.28 : 0.22))
+                .frame(width: 340, height: 340)
+                .blur(radius: 70)
+                .offset(x: warm ? 120 : -90, y: -220)
+            Circle()
+                .fill((warm ? Color.orange : Color.cyan).opacity(colorScheme == .dark ? 0.18 : 0.16))
+                .frame(width: 280, height: 280)
+                .blur(radius: 80)
+                .offset(x: warm ? -130 : 140, y: 80)
+            Circle()
+                .fill(Color.indigo.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                .frame(width: 260, height: 260)
+                .blur(radius: 90)
+                .offset(x: 40, y: 320)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
 }
 
 extension View {
-    /// 一级页面画布：不透明系统背景，导航栏与内容同色。
+    /// 一级页面画布：透明导航底 + 氛围光。玻璃表面叠在这层之上。
     func spPageCanvas() -> some View {
         self
-            .background(SPCanvas.background)
-            .containerBackground(SPCanvas.background, for: .navigation)
+            .background { SPAmbientBackground() }
+            .containerBackground(.clear, for: .navigation)
+            .scrollContentBackground(.hidden)
     }
 
-    /// 阅读表面：圆角 + 细描边，无厚重阴影。
+    /// 内容玻璃卡。文字保持 primary，避免玻璃发灰。
     func spSurface(padding: CGFloat = DesignToken.Spacing.cardPadding) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous)
-                    .strokeBorder(SPCanvas.hairline, lineWidth: 1)
-            }
+            .spGlass(cornerRadius: DesignToken.CornerRadius.card)
     }
 
-    /// 列表容器：零内边距，行自己负责 padding。
+    /// 列表玻璃容器，行自己负责内边距。
     func spListSurface() -> some View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous)
-                    .strokeBorder(SPCanvas.hairline, lineWidth: 1)
-            }
+            .spGlass(cornerRadius: DesignToken.CornerRadius.card)
+    }
+
+    /// 原生 Liquid Glass；降低透明度时回退到实色表面，保证可读。
+    @ViewBuilder
+    func spGlass(cornerRadius: CGFloat, interactive: Bool = false) -> some View {
+        modifier(SPGlassModifier(cornerRadius: cornerRadius, interactive: interactive))
+    }
+}
+
+private struct SPGlassModifier: ViewModifier {
+    var cornerRadius: CGFloat
+    var interactive: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.exportMode) private var exportMode
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if reduceTransparency || exportMode {
+            content
+                .background(Color(.secondarySystemBackground), in: shape)
+                .overlay { shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5) }
+        } else if #available(iOS 26, *) {
+            content
+                .background {
+                    Color.clear
+                        .glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+                }
+        } else {
+            content
+                .background(.regularMaterial, in: shape)
+                .overlay { shape.strokeBorder(Color.white.opacity(0.35), lineWidth: 0.6) }
+        }
+    }
+}
+
+/// 一组会互相融合的玻璃控件。
+struct SPGlassGroup<Content: View>: View {
+    var spacing: CGFloat = 12
+    @ViewBuilder var content: () -> Content
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        if #available(iOS 26, *), !reduceTransparency {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
+        }
     }
 }
 
@@ -124,20 +184,16 @@ struct SPMetric: View {
     }
 }
 
-// MARK: - List row chrome
-
 struct SPRowDivider: View {
     var leading: CGFloat = 16
 
     var body: some View {
         Rectangle()
-            .fill(SPCanvas.hairline)
+            .fill(Color.primary.opacity(0.08))
             .frame(height: 0.5)
             .padding(.leading, leading)
     }
 }
-
-// MARK: - Press style
 
 struct SPPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -145,58 +201,6 @@ struct SPPressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
             .animation(.snappy(duration: 0.18), value: configuration.isPressed)
-    }
-}
-
-// MARK: - Primary action
-
-struct SPPrimaryButton: View {
-    let title: String
-    var systemImage: String? = nil
-    var tint: Color = .accentColor
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                }
-                Text(title)
-            }
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 48)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(tint)
-        .buttonBorderShape(.roundedRectangle(radius: 14))
-    }
-}
-
-// MARK: - Empty canvas
-
-struct SPEmptyState: View {
-    let title: String
-    let systemImage: String
-    let message: String
-
-    var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: systemImage)
-                .font(.system(.largeTitle, weight: .medium))
-                .foregroundStyle(.secondary)
-                .symbolRenderingMode(.hierarchical)
-            Text(title)
-                .font(DesignToken.Font.titleMedium)
-                .multilineTextAlignment(.center)
-            Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
-        .padding(.horizontal, 24)
     }
 }
 
@@ -211,9 +215,9 @@ struct SPEmptyState: View {
                 SPMetric(value: "12", label: "Due", tint: .orange)
             }
             .spSurface()
-            SPEmptyState(title: "No grades yet", systemImage: "chart.xyaxis.line", message: "Add a grade to see trends.")
         }
         .padding()
     }
     .spPageCanvas()
+    .environment(RepositoryContainer())
 }

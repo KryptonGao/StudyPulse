@@ -93,9 +93,10 @@ struct HomeAskPanel: View {
         }
         .frame(height: currentHeight)
         .frame(maxWidth: .infinity)
-        .background(SPCanvas.surface, in: shape)
         .clipShape(shape)
-        .overlay { shape.strokeBorder(SPCanvas.hairline, lineWidth: 1) }
+        .background {
+            Color.clear.glassEffect(.regular.interactive(), in: shape)
+        }
         .shadow(color: .black.opacity(isExpanded ? 0.16 : 0.08), radius: isExpanded ? 22 : 12, y: 4)
     }
 

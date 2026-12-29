@@ -187,7 +187,7 @@ struct HomeProgressSection: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SPCanvas.inset, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .spGlass(cornerRadius: 14)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

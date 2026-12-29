@@ -161,7 +161,7 @@ struct CoachView: View {
                     description: Text("AI Coach needs a measurable goal before it can coach you.".localized())
                 )
                 Button("Create Goal".localized()) { showingGoalForm = true }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                 askSection
                 quotaRow
             }
@@ -183,6 +183,7 @@ struct CoachView: View {
             }
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
+            .padding(.bottom, 28)
             .adaptiveMaxWidth(720)
         }
         .refreshable { await container.envManager.refreshCloudQuota() }
@@ -244,13 +245,13 @@ struct CoachView: View {
                     Label("coach.v2.goal.continue".localized(), systemImage: "bubble.left.and.bubble.right.fill")
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(.purple)
 
                 Button { editingGoal = goal } label: {
                     Text("coach.v2.goal.edit".localized()).frame(minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
 
                 Button { Task { await viewModel.refresh() } } label: {
                     Group {
@@ -258,7 +259,7 @@ struct CoachView: View {
                     }
                     .frame(minWidth: 24, minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
                 .disabled(viewModel.isLoading)
                 .accessibilityLabel("Refresh".localized())
             }
@@ -328,7 +329,7 @@ struct CoachView: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(minHeight: 48)
-                .aiGlass(Capsule(), interactive: true)
+                .glassEffect(.regular.interactive(), in: Capsule())
             }
             .buttonStyle(.plain)
         }

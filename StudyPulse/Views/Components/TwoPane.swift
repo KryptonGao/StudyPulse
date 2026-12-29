@@ -98,7 +98,7 @@ struct TwoPane<Master: View>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SPCanvas.background)
+        .background { SPAmbientBackground() }
     }
 }
 

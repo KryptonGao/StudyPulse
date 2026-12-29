@@ -38,24 +38,23 @@ struct MistakeTagSectionView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(tags, id: \.self) { tag in
-                        Button {
-                            searchText = "#\(tag)"
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "number")
-                                    .font(.caption2)
-                                Text(tag)
-                                    .font(.caption.weight(.medium))
+                SPGlassGroup(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(tags, id: \.self) { tag in
+                            Button {
+                                Haptics.selection()
+                                searchText = "#\(tag)"
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "number")
+                                        .font(.caption2)
+                                    Text(tag)
+                                        .font(.caption.weight(.medium))
+                                }
+                                .foregroundStyle(.primary)
                             }
-                            .foregroundStyle(.primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(SPCanvas.surface, in: Capsule())
-                            .overlay { Capsule().strokeBorder(SPCanvas.hairline, lineWidth: 1) }
+                            .buttonStyle(.glass)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }

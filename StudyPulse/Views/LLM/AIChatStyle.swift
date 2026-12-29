@@ -364,17 +364,20 @@ struct AIPromptChips: View {
     let onSelect: (String) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            ForEach(prompts, id: \.self) { prompt in
-                Button { onSelect(prompt) } label: {
-                    Text(prompt)
-                        .font(.callout)
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .aiGlass(Capsule(), interactive: true)
+        SPGlassGroup(spacing: 8) {
+            VStack(spacing: 8) {
+                ForEach(prompts, id: \.self) { prompt in
+                    Button {
+                        Haptics.selection()
+                        onSelect(prompt)
+                    } label: {
+                        Text(prompt)
+                            .font(.callout)
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.glass)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

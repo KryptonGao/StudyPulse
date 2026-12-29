@@ -48,7 +48,7 @@ struct MistakeReviewHeroCard: View {
                             Label("mistake.v2.review.start".localized(), systemImage: "play.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                         .controlSize(.large)
 
                         focusMenu
@@ -132,7 +132,7 @@ struct MistakeReviewHeroCard: View {
         } label: {
             Label("mistake.v2.review.focus".localized(), systemImage: "line.3.horizontal.decrease")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
         .controlSize(.large)
         .fixedSize()
     }
@@ -187,7 +187,10 @@ struct MistakeToolsRow: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tools) { tool in
-                Button(action: tool.action) {
+                Button {
+                    Haptics.impact(.light)
+                    tool.action()
+                } label: {
                     VStack(spacing: 8) {
                         Image(systemName: tool.icon)
                             .font(.body.weight(.semibold))
@@ -196,6 +199,7 @@ struct MistakeToolsRow: View {
                             .background(tool.tint.opacity(0.12), in: Circle())
                         Text(tool.title)
                             .font(.caption.weight(.semibold))
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }

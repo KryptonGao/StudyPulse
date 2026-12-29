@@ -77,7 +77,10 @@ private struct DockButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            Haptics.impact(.light)
+            action()
+        } label: {
             DockLabel(title: title, icon: icon, tint: tint)
         }
         .buttonStyle(DockPressStyle())

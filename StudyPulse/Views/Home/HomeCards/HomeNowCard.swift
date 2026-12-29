@@ -106,7 +106,7 @@ struct HomeNowCard: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .controlSize(.large)
 
             if candidates.count > 1 {
@@ -117,7 +117,7 @@ struct HomeNowCard: View {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .frame(minHeight: 24)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
                 .controlSize(.large)
                 .accessibilityLabel("home.v2.now.another".localized())
             }
