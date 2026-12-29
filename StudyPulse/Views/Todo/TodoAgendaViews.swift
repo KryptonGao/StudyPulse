@@ -54,10 +54,11 @@ struct TodoWeekStrip: View {
                 Button { onSelect(day.date) } label: {
                     VStack(spacing: 4) {
                         Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                            .font(.system(.caption2, design: .rounded, weight: .semibold))
-                            .foregroundStyle(on ? Color.white.opacity(0.85) : .secondary)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(on ? Color.white.opacity(0.9) : .secondary)
                         Text("\(Calendar.current.component(.day, from: day.date))")
-                            .font(.system(.body, design: .rounded, weight: .bold))
+                            .font(.body.weight(.bold))
+                            .monospacedDigit()
                             .foregroundStyle(on ? Color.white : (day.isToday ? Color.accentColor : Color.primary))
                         HStack(spacing: 3) {
                             ForEach(Array(day.kinds.enumerated()), id: \.offset) { _, kind in
@@ -78,7 +79,7 @@ struct TodoWeekStrip: View {
             }
         }
         .padding(6)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous))
+        .spListSurface()
     }
 }
 
@@ -105,7 +106,7 @@ struct TodoDayHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.system(.title3, design: .rounded, weight: .bold))
+            Text(title).font(.title3.weight(.semibold))
             Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
             Spacer()
             if day.kind == .today || day.kind == .tomorrow {
@@ -172,7 +173,7 @@ struct TodoAgendaRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .trailing, spacing: 2) {
-                Text(timeText).font(.system(.subheadline, design: .rounded, weight: .semibold)).monospacedDigit()
+                Text(timeText).font(.subheadline.weight(.semibold)).monospacedDigit()
                 if !timeSub.isEmpty { Text(timeSub).font(.caption2).foregroundStyle(.secondary) }
             }
             .frame(width: 54, alignment: .trailing)
@@ -193,7 +194,7 @@ struct TodoAgendaRow: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .strikethrough(entry.isCompleted)
                         .lineLimit(2)
                     Text(meta).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
@@ -207,7 +208,11 @@ struct TodoAgendaRow: View {
                     .fill(entry.agendaColor)
                     .frame(width: 4)
             }
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(SPCanvas.hairline, lineWidth: 1)
+            }
             .opacity(entry.isCompleted ? 0.55 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .onTapGesture(perform: onTap)
@@ -252,7 +257,7 @@ struct TodoExamCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(spacing: 0) {
-                    Text(days <= 0 ? "0" : "\(days)").font(.system(.title2, design: .rounded, weight: .heavy))
+                    Text(days <= 0 ? "0" : "\(days)").font(DesignToken.Font.metricSmall).monospacedDigit()
                     Text("todo.v2.daysLater".localized()).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(.white)
@@ -260,7 +265,7 @@ struct TodoExamCard: View {
                 .background(entry.agendaColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(entry.title).font(.system(.headline, design: .rounded, weight: .bold)).lineLimit(2)
+                    Text(entry.title).font(.headline).lineLimit(2)
                     Text(timeLine).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -290,7 +295,11 @@ struct TodoExamCard: View {
                 .fill(entry.agendaColor)
                 .frame(width: 4)
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(SPCanvas.hairline, lineWidth: 1)
+        }
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onTapGesture(perform: onTap)
     }

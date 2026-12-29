@@ -111,7 +111,7 @@ struct HomeTodaySection: View {
         }
         .padding(.horizontal, DesignToken.Spacing.cardPadding)
         .frame(maxWidth: .infinity)
-        .cardSkin()
+        .spListSurface()
     }
 
     /// 任务 / 例程实例可直接在主页打勾;完成后由 ViewModel 重算移出清单。
@@ -190,9 +190,7 @@ struct HomeTodaySection: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSkin()
+        .spSurface()
     }
 }
 
@@ -341,9 +339,8 @@ private struct ExamCountdownCard: View {
                 }
             }
         }
-        .padding(14)
-        .frame(width: 220, alignment: .leading)
-        .cardSkin()
+        .frame(width: 228, alignment: .leading)
+        .spSurface(padding: 16)
     }
 
     private func toolPill(_ title: String, icon: String, action: @escaping () -> Void) -> some View {

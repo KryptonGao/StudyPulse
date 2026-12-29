@@ -28,17 +28,11 @@ struct MistakeTagSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "tag.fill")
-                    .foregroundColor(.purple)
-                Text("Tags".localized())
-                    .font(.headline)
-                Spacer()
+            HomeZoneHeader(title: "Tags".localized()) {
                 if let onShowTagGraph = onShowTagGraph {
                     Button(action: onShowTagGraph) {
                         Label("Tag Graph".localized(), systemImage: "circle.hexagongrid")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.purple)
+                            .font(.subheadline.weight(.semibold))
                     }
                 }
             }
@@ -55,12 +49,11 @@ struct MistakeTagSectionView: View {
                                 Text(tag)
                                     .font(.caption.weight(.medium))
                             }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule().fill(Color.purple.opacity(0.85))
-                            )
+                            .foregroundStyle(.primary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(SPCanvas.surface, in: Capsule())
+                            .overlay { Capsule().strokeBorder(SPCanvas.hairline, lineWidth: 1) }
                         }
                         .buttonStyle(.plain)
                     }

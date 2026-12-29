@@ -98,7 +98,7 @@ struct TwoPane<Master: View>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .background(SPCanvas.background)
     }
 }
 

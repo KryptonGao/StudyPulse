@@ -73,7 +73,7 @@ OCR：Vision 框架 `VNRecognizeTextRequest`。
     - `Core/`：
       - `RepositoryContainer.swift`：`@Observable @MainActor` 容器。持有 16 个 Repository + `envManager` + `intentStore` + `modelContainer` + `isReady` + `pendingIntentAction`（桥接 `IntentActionStore`）+ 3 个跨域编排子模块（`bulkOps` / `todoAggregator` / `phaseRefresher`，Phase 3 拆分后由独立文件组合）。`asyncInit()` 执行 JSON 迁移 + 各 repo 串行 `loadAll` + 内嵌图片迁移 + 通知/widget 调度 + `RoutineSpawner.runOnce()`；`observeActivePhaseChanges()` 用 0.5s polling 监测 `AppEnvironmentManager.shared.activePhaseId` 变化触发 `recomputeAllFiltered()`；`recomputeAllFiltered()` 重算 6 个 `filtered*` 缓存（grade / mistake / exam / task / routine / diary）；`todoEntries(includeCompleted:phaseId:)` 跨域聚合 Exam + comprehensiveExam + TaskItem + RoutineInstance 为 `TodoEntry`；`bulkClearData(categories:)` 批量清空；并提供 `addGrade` / `addGrades` / `addMistake` / `addMistakes` / `addExams` / `addTask` / `addTasks` / `addDiary` / `addRoutine` / `deleteXxx` / `activatePhase` 等 facade 方法。
       - `AppEnvironmentManager.swift`：全局 `AppPreferences` 管理 + `effectiveAccentColor`（11 档 `ThemeAccent`） + `activePhaseId`。
-      - `DesignToken.swift`：设计 token（间距 / 圆角 / 透明度 / 字体）。`DesignToken.Font` 基于系统 text style，随 Dynamic Type 缩放。
+      - `DesignToken.swift`：设计 token（间距 / 圆角 / 透明度 / 字体）。`DesignToken.Font` 基于系统 text style，随 Dynamic Type 缩放。一级页面外观积木在 `Views/Components/SPChrome.swift`（画布 / 表面 / 区块标题 / 指标）。
       - `AppStyle.swift` 已删除（0 引用）。
       - `CSVDocument.swift`：`FileDocument` 包装 CSV。
       - `DataExportManager.swift`：CSV 导出（`@MainActor` enum）。

@@ -36,26 +36,26 @@ struct HomeNowCard: View {
     private var lightDay: Bool { viewModel.minimalPlan.isActive }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignToken.Spacing.medium) {
+        VStack(alignment: .leading, spacing: DesignToken.Spacing.large) {
             Label(kicker, systemImage: lightDay ? "leaf.fill" : "sparkles")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(accent)
+                .textCase(.uppercase)
+                .tracking(0.5)
 
             headline
             actions
 
             if showsRings {
-                Divider()
+                SPRowDivider(leading: 0)
                 NavigationLink(value: HomeRoute.achievements) {
                     ringsRow
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .spSurface(padding: 16)
         .background(alignment: .topTrailing) { glow }
-        .cardSkin()
         .fullScreenCover(isPresented: $showingTimer) {
             StudyTimerView()
         }
@@ -74,11 +74,11 @@ struct HomeNowCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(current?.title ?? "All clear".localized())
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(DesignToken.Font.titleMedium)
                     .foregroundStyle(.primary)
                 Text(reason)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
@@ -153,7 +153,7 @@ struct HomeNowCard: View {
         ]
         return HStack(spacing: DesignToken.Spacing.large) {
             ConcentricRings(rings: rings)
-                .frame(width: 76, height: 76)
+                .frame(width: 64, height: 64)
             VStack(spacing: 6) {
                 ForEach(rings) { ring in
                     HStack(spacing: 7) {
@@ -195,7 +195,7 @@ struct HomeNowCard: View {
             startRadius: 0,
             endRadius: 260
         )
-        .clipShape(RoundedRectangle(cornerRadius: container.envManager.effectiveCardSkin.cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
         .allowsHitTesting(false)
     }
 }

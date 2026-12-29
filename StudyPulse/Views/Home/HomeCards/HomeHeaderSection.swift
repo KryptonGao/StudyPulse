@@ -24,9 +24,9 @@ struct HomeHeaderSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DesignToken.Spacing.medium) {
             HStack(alignment: .top, spacing: DesignToken.Spacing.medium) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(DateFormatters.weekdayDate.string(from: Date()))
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text(greetingText)
                         .font(DesignToken.Font.titleLarge)
@@ -38,7 +38,7 @@ struct HomeHeaderSection: View {
                     AvatarView(
                         username: container.profileRepo.profile.username,
                         avatarData: avatarData,
-                        size: 40,
+                        size: 44,
                         showBorder: true
                     )
                 }
@@ -56,12 +56,11 @@ struct HomeHeaderSection: View {
 
             if showsQuote {
                 Text(QuoteProvider.dailyQuote())
-                    .font(.footnote.italic())
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, DesignToken.Spacing.tiny)
         .task {
             avatarData = await container.loadAvatarAsync()
         }
@@ -77,8 +76,8 @@ struct HomeHeaderSection: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(level.color)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(level.color.opacity(0.14), in: Capsule())
+                .padding(.vertical, 6)
+                .background(level.color.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
     }

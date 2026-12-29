@@ -51,11 +51,13 @@ struct TrendsOverviewCard: View {
         HStack(alignment: .top, spacing: DesignToken.Spacing.medium) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(mode == .score ? "trends.v2.overall.score".localized() : "trends.v2.overall.rank".localized())
-                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(0.5)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(bigNumber)
-                        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                        .font(DesignToken.Font.metric)
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     if let delta = trend.delta {

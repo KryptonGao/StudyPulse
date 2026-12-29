@@ -21,7 +21,7 @@ struct QuickActionsCard: View {
     @State private var showingTimer = false
 
     var body: some View {
-        HStack(spacing: DesignToken.Spacing.small) {
+        HStack(spacing: 0) {
             DockButton(title: "Add Grade".localized(), icon: "pencil.line", tint: .cyan) {
                 showingAddGrade = true
             }
@@ -46,6 +46,7 @@ struct QuickActionsCard: View {
                 showingTimer = true
             }
         }
+        .spListSurface()
         .sheet(isPresented: $showingAddGrade) {
             AddGradeView(container: container)
                 .environment(container)
@@ -93,20 +94,20 @@ private struct DockLabel: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(.body, weight: .semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.12), in: Circle())
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .padding(.vertical, DesignToken.Spacing.medium)
+        .padding(.vertical, 10)
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
-        .cardSkin()
+        .contentShape(Rectangle())
     }
 }
 

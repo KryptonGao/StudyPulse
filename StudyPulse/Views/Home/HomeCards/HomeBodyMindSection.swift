@@ -52,9 +52,7 @@ struct HomeBodyMindSection: View {
             if showsMood { moodRow }
             if let habit { habitRow(habit) }
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSkin()
+        .spSurface()
     }
 
     // MARK: - Recovery

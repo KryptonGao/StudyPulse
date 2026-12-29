@@ -55,9 +55,9 @@ struct CoachView: View {
                     room
                 }
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-            .containerBackground(.clear, for: .navigation)
+            .spPageCanvas()
             .navigationTitle("AI Coach".localized())
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
@@ -199,9 +199,9 @@ struct CoachView: View {
                          label: probability.map { String(format: "%.0f%%", $0 * 100) })
                 VStack(alignment: .leading, spacing: 4) {
                     Label("coach.v2.goal.active".localized(), systemImage: "target")
-                        .font(.system(.caption, design: .rounded, weight: .bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.purple)
-                    Text(goal.title).font(.system(.title3, design: .rounded, weight: .bold)).lineLimit(2)
+                    Text(goal.title).font(DesignToken.Font.titleMedium).lineLimit(2)
                     Text(String(format: "coach.v2.goal.meta".localized(),
                                 goal.targetDate.formatted(.dateTime.month().day()), max(days, 0), goal.dailyAvailableMinutes))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -263,8 +263,7 @@ struct CoachView: View {
                 .accessibilityLabel("Refresh".localized())
             }
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .spSurface(padding: 18)
         .contextMenu { goalActions(goal) }
     }
 
@@ -289,7 +288,7 @@ struct CoachView: View {
                         }
                         .buttonStyle(.plain)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(task.title).font(.system(.body, design: .rounded, weight: .semibold))
+                            Text(task.title).font(.body.weight(.semibold))
                                 .strikethrough(task.isCompleted)
                             Text([task.subject.isEmpty ? nil : task.subject.localized(),
                                   task.dueDate.formatted(date: .omitted, time: .shortened)]
@@ -304,7 +303,7 @@ struct CoachView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .spListSurface()
         }
     }
 
@@ -357,7 +356,7 @@ struct CoachView: View {
                 Text(showingArchived ? "No archived chats".localized() : "No messages yet".localized())
                     .font(.subheadline).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity).padding(.vertical, 18)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .spSurface()
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
@@ -366,7 +365,7 @@ struct CoachView: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .spListSurface()
             }
         }
     }
@@ -384,7 +383,7 @@ struct CoachView: View {
                     .background((chat.isArchived ? Color.secondary : Color.purple).opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(linked.map { chat.title == "New chat" ? $0.title : chat.title } ?? chat.title)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.primary).lineLimit(1)
                     Text(last?.content ?? "No messages yet".localized())
                         .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
@@ -456,7 +455,7 @@ struct CoachView: View {
                             .frame(width: 32, height: 32)
                             .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(goal.title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(.primary)
+                            Text(goal.title).font(.body.weight(.semibold)).foregroundStyle(.primary)
                             Text(String(format: "Target date: %@".localized(), goal.targetDate.formatted(date: .abbreviated, time: .omitted)))
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -472,7 +471,7 @@ struct CoachView: View {
             }
         }
         .padding(.horizontal, 14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .spListSurface()
     }
 
     // MARK: - 额度 / Quota
@@ -493,8 +492,7 @@ struct CoachView: View {
                         .font(.subheadline.monospacedDigit().weight(.semibold))
                 }
             }
-            .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .spSurface(padding: 14)
             .accessibilityElement(children: .combine)
         }
     }
@@ -503,7 +501,7 @@ struct CoachView: View {
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(.title3, design: .rounded, weight: .bold))
+            .font(DesignToken.Font.titleSmall)
             .accessibilityAddTraits(.isHeader)
     }
 

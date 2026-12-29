@@ -52,9 +52,7 @@ struct HomeGrowthSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSkin()
+        .spSurface()
     }
 
     // MARK: - Plant

@@ -259,7 +259,7 @@ struct MistakeView: View {
             }
             // iOS 26+ 上让 nav bar 背景透明
             // On iOS 26+ make the nav bar background transparent.
-            .containerBackground(.clear, for: .navigation)
+            .containerBackground(SPCanvas.background, for: .navigation)
             .debugModeContainer()
             .debugLayoutBoundsAuto()
             .navigationTitle("Mistakes".localized())
@@ -294,7 +294,7 @@ struct MistakeView: View {
                     }
                 }
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+            .spPageCanvas()
         }
         .sheet(isPresented: $showingAIQuizSetup) {
             AIQuizSetupView()

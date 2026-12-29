@@ -22,20 +22,19 @@ struct TrendsSubjectList: View {
             HomeZoneHeader(title: "trends.v2.zone.subjects".localized()) {
                 Text("trends.v2.sort.change".localized()).foregroundStyle(.secondary)
             }
-            PageCard(padding: 0) {
-                VStack(spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { Divider().padding(.leading, 40) }
-                        PaneLink(value: row.subject, pane: {
-                            SubjectDetailPaneHost(subject: row.subject, viewModel: viewModel, mode: mode)
-                        }, label: {
-                            SubjectRowView(row: row, viewModel: viewModel, mode: mode, isSelected: row.subject == selected)
-                                .paneSelected(row.subject)
-                        })
-                        .buttonStyle(.plain)
-                    }
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    if index > 0 { SPRowDivider(leading: 40) }
+                    PaneLink(value: row.subject, pane: {
+                        SubjectDetailPaneHost(subject: row.subject, viewModel: viewModel, mode: mode)
+                    }, label: {
+                        SubjectRowView(row: row, viewModel: viewModel, mode: mode, isSelected: row.subject == selected)
+                            .paneSelected(row.subject)
+                    })
+                    .buttonStyle(.plain)
                 }
             }
+            .spListSurface()
         }
     }
 }
@@ -55,7 +54,7 @@ private struct SubjectRowView: View {
             RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 1) {
                 Text(container.displayName(for: row.subject))
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .font(.body.weight(.semibold))
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -65,7 +64,7 @@ private struct SubjectRowView: View {
             MiniSparkline(values: sparkValues, color: color)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(primary)
-                    .font(.system(.body, design: .rounded, weight: .bold))
+                    .font(DesignToken.Font.metricSmall)
                     .monospacedDigit()
                 if mode == .score {
                     DeltaLabel(value: row.delta)

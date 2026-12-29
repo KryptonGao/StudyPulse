@@ -41,13 +41,13 @@ struct TrendsAttentionCard: View {
                     .frame(width: 38, height: 38)
                     .background(Color.orange.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.system(.headline, design: .rounded, weight: .bold))
+                    Text(name).font(.headline)
                     Text(reason(for: insight)).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(String(format: "%.0f", insight.average))
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .font(DesignToken.Font.metricSmall)
                         .monospacedDigit()
                     DeltaLabel(value: insight.delta)
                 }
@@ -84,15 +84,13 @@ struct TrendsAttentionCard: View {
             .controlSize(.regular)
             .buttonBorderShape(.capsule)
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .background(
-            RoundedRectangle(cornerRadius: DesignToken.CornerRadius.extraLarge - 4, style: .continuous)
-                .fill(Color.orange.opacity(0.09))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignToken.CornerRadius.extraLarge - 4, style: .continuous)
-                .strokeBorder(Color.orange.opacity(0.3), lineWidth: 1)
-        )
+        .spSurface()
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color.orange)
+                .frame(width: 4)
+                .padding(.vertical, 16)
+        }
     }
 
     private func reason(for insight: AttentionInsight) -> String {
@@ -110,10 +108,9 @@ struct TrendsAttentionCard: View {
     // MARK: Others
 
     private func others(_ rest: [AttentionInsight]) -> some View {
-        PageCard(padding: 0) {
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
                 ForEach(Array(rest.enumerated()), id: \.element.id) { index, insight in
-                    if index > 0 { Divider().padding(.leading, 16) }
+                    if index > 0 { SPRowDivider(leading: 16) }
                     PaneLink(value: insight.subject, pane: {
                         SubjectDetailPaneHost(subject: insight.subject, viewModel: viewModel, mode: .score)
                     }, label: {
@@ -130,7 +127,7 @@ struct TrendsAttentionCard: View {
                     })
                     .buttonStyle(.plain)
                 }
-            }
         }
+        .spListSurface()
     }
 }

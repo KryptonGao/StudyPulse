@@ -142,11 +142,16 @@ struct ChipBar<ID: Hashable>: View {
                                 Text("\(count)").foregroundStyle(on ? .white.opacity(0.8) : .secondary)
                             }
                         }
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 34)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 36)
                         .foregroundStyle(on ? Color.white : Color.primary)
-                        .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: Capsule())
+                        .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(SPCanvas.surface), in: Capsule())
+                        .overlay {
+                            if !on {
+                                Capsule().strokeBorder(SPCanvas.hairline, lineWidth: 1)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -170,19 +175,19 @@ struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.system(.headline, design: .rounded, weight: .bold))
+                .font(DesignToken.Font.metricSmall)
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.medium))
+        .padding(12)
+        .background(SPCanvas.inset, in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.medium, style: .continuous))
     }
 }
 
@@ -203,7 +208,8 @@ struct DeltaLabel: View {
             Text(String(format: format, abs(value)))
                 .monospacedDigit()
         }
-        .font(.system(.caption, design: .rounded, weight: .bold))
+        .font(.caption.weight(.bold))
+        .monospacedDigit()
         .foregroundStyle(flat ? Color.secondary : (good ? Color.green : Color.red))
     }
 }
@@ -235,7 +241,11 @@ struct InlineBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large))
+        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous)
+                .strokeBorder(tint.opacity(0.22), lineWidth: 1)
+        }
 
         if let action {
             Button(action: action) { content }.buttonStyle(.plain)
@@ -257,7 +267,11 @@ struct PageCard<Content: View>: View {
         content()
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSkin()
+            .background(SPCanvas.surface, in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous)
+                    .strokeBorder(SPCanvas.hairline, lineWidth: 1)
+            }
     }
 }
 

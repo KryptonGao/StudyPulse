@@ -57,17 +57,23 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView(.vertical, showsIndicators: false) {
-                content
-                    .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, alignment: .top)
-                    .adaptiveMaxWidth(isRegularWidth ? 1100 : 720)
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: 0) {
+                ScrollView(.vertical, showsIndicators: false) {
+                    content
+                        .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
+                        .padding(.top, 8)
+                        .padding(.bottom, 20)
+                        .frame(maxWidth: .infinity, alignment: .top)
+                        .adaptiveMaxWidth(isRegularWidth ? 1100 : 720)
+                        .frame(maxWidth: .infinity)
+                }
+                if HomeLayoutPreference.load().isEnabled(.homeAsk) {
+                    Color.clear
+                        .frame(height: HomeAskPanel.collapsedHeight + 18)
+                        .accessibilityHidden(true)
+                }
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-            .containerBackground(.clear, for: .navigation)
-            .safeAreaInset(edge: .bottom, spacing: 0) { askBarSpacer }
+            .spPageCanvas()
             .overlay(alignment: .bottom) { askPanel }
             .debugModeContainer()
             .debugLayoutBoundsAuto()
@@ -245,16 +251,6 @@ struct HomeView: View {
             progress
             bodyMind
             growth
-        }
-    }
-
-    /// 给收起态提问条预留的底部空间(面板本身以 overlay 呈现,展开时不推动内容)。
-    /// Bottom space reserved for the collapsed ask bar (the panel itself is an overlay, so expanding never pushes content).
-    @ViewBuilder
-    private var askBarSpacer: some View {
-        if HomeLayoutPreference.load().isEnabled(.homeAsk) {
-            Color.clear
-                .frame(height: HomeAskPanel.collapsedHeight + 8 + 6)
         }
     }
 

@@ -74,8 +74,7 @@ struct TodoView: View {
             mainContent
                 .navigationTitle("Todo".localized())
                 .navigationBarTitleDisplayMode(.large)
-                .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-                .containerBackground(.clear, for: .navigation)
+                .spPageCanvas()
                 .debugModeContainer()
                 .debugLayoutBoundsAuto()
                 .frame(maxWidth: .infinity)
