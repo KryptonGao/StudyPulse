@@ -21,22 +21,26 @@
    a real sidebar + multi-column layout.
 5. **Numbers carry meaning.** Score colours and chart scales communicate
    performance at a glance, not just on tap.
-6. **Liquid Glass.** First-layer pages sit on a soft ambient canvas and
-   use native `glassEffect` surfaces, interactive glass controls, and the
-   system Liquid Glass tab bar. Text stays high-contrast in light and dark.
+6. **Liquid Glass.** Every page, detail screen, form, and sheet sits on a
+   soft ambient canvas and uses native `glassEffect` surfaces, interactive
+   glass controls, and the system Liquid Glass tab bar. Text stays
+   high-contrast in light and dark. Reduce Transparency and image/PDF
+   export fall back to opaque surfaces.
 
 ---
 
 ## 2. Design System (`DesignToken` + `SPChrome`)
 
 `Managers/Core/DesignToken.swift` is the token source (spacing, radius,
-semantic type). `Views/Components/SPChrome.swift` is the first-layer
-surface kit: `SPAmbientBackground`, `spPageCanvas()`, `spSurface()`,
-`spListSurface()`, `SPGlassGroup`, `SPSectionHeader`, `SPMetric`,
-`SPRowDivider`. Glass is drawn on a clear background so labels stay
-sharp in light and dark mode.
+semantic type). `Views/Components/SPChrome.swift` is the app-wide
+surface kit: `SPAmbientBackground`, `spPageCanvas()`, `spFormCanvas()`,
+`spSurface()`, `spListSurface()`, `SPGlassGroup`, `SPSectionHeader`,
+`SPMetric`, `SPRowDivider`. Glass is drawn on a clear background so
+labels stay sharp in light and dark mode. Default `.cardSkin()` now
+uses the same glass surface; Theme Shop previews still render explicit
+skins.
 
-First-layer tokens:
+Shared tokens:
 
 | Token | Value | Use |
 |-------|-------|-----|
@@ -46,8 +50,9 @@ First-layer tokens:
 | Section gap | 28 pt | Vertical rhythm between zones |
 | Page inset | 20 pt iPhone / 28 pt iPad | Outer padding |
 
-Theme Shop card skins still apply on deeper cards that call `.cardSkin()`.
-First-layer pages use `SPChrome` so contrast stays high in both appearances.
+Theme Shop card skins still apply when a view asks for an explicit skin.
+Default cards and form canvases use `SPChrome` so contrast stays high
+in both appearances.
 
 ---
 

@@ -200,7 +200,7 @@ struct ExamRoleSimulatorView: View {
             .padding(DesignToken.Spacing.secondaryHorizontal)
             .padding(.bottom, DesignToken.Spacing.large)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 
     private var answeringView: some View {
@@ -231,7 +231,7 @@ struct ExamRoleSimulatorView: View {
                     }
                     examFooter(questionCount: simulation.questionRecords.count)
                 }
-                .background(Color(.systemGroupedBackground))
+                .spPageCanvas()
             }
         }
     }
@@ -281,7 +281,7 @@ struct ExamRoleSimulatorView: View {
                         }
                         .padding()
                         .background(
-                            selected ? Color.purple.opacity(0.1) : Color(.secondarySystemGroupedBackground),
+                            selected ? Color.purple.opacity(0.16) : Color(.secondarySystemBackground).opacity(0.72),
                             in: RoundedRectangle(cornerRadius: 12)
                         )
                     }
@@ -297,7 +297,7 @@ struct ExamRoleSimulatorView: View {
                 placeholder: "输入你的答案…".localized()
             )
             .frame(minHeight: 240)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            .spGlass(cornerRadius: 12)
         }
     }
 
@@ -360,7 +360,7 @@ struct ExamRoleSimulatorView: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 
     private func timeString(_ seconds: Int) -> String {
@@ -470,7 +470,7 @@ private struct ExamSimulationResultView: View {
             .padding(DesignToken.Spacing.secondaryHorizontal)
             .padding(.vertical, DesignToken.Spacing.large)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 
     private func resultCard<Content: View>(

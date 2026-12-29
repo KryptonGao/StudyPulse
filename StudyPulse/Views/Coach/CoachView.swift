@@ -604,6 +604,7 @@ private struct CoachChatListView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .navigationTitle(goal.title)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

@@ -100,7 +100,7 @@ struct ContributionSettingsView: View {
                 loadingView
             }
         }
-        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .spPageCanvas()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()
@@ -188,6 +188,7 @@ struct ContributionSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .scrollDismissesKeyboard(.immediately)
     }
 
@@ -251,10 +252,7 @@ struct ContributionSettingsView: View {
         .padding(.vertical, 20)
         .padding(.horizontal, 16)
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlassListRow()
     }
 
     // MARK: 欢迎语卡片

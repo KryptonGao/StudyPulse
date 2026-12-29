@@ -94,6 +94,7 @@ struct ProfileEditView: View {
                 goalsSection
             }
         }
+        .spFormCanvas()
     }
 
     // MARK: - Sections

@@ -116,6 +116,7 @@ struct DebugView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .navigationTitle("debug.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .task {

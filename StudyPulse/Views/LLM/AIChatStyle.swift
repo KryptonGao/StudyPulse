@@ -65,8 +65,7 @@ struct AIChatScaffold<Content: View, Input: View>: View {
     var body: some View {
         ZStack {
             if showsFlowingBackground {
-                AIChatFlowingBackground()
-                    .ignoresSafeArea()
+                SPAmbientBackground()
             }
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

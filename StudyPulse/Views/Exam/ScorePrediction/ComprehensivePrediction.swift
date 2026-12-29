@@ -112,10 +112,7 @@ struct ComprehensivePredictionContent: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     /// 单科预测卡(简化版,无详情入口)
@@ -202,9 +199,6 @@ struct ComprehensivePredictionContent: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 12)
     }
 }

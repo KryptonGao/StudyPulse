@@ -60,6 +60,7 @@ struct PhaseEditView: View {
                 }
                 goalsSection
             }
+            .spFormCanvas()
             .navigationTitle(isEditing
                              ? "Edit Phase".localized()
                              : "New Phase".localized())

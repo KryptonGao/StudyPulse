@@ -24,6 +24,7 @@ struct PhaseManagementView: View {
             archivedSection
             overviewSection
         }
+        .spFormCanvas()
         .navigationTitle("Study Phases".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

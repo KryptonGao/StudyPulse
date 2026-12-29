@@ -241,6 +241,7 @@ struct ExamDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .navigationTitle(exam.name)
         .navigationBarTitleDisplayMode(.inline)
         .adaptiveMaxWidth(900)

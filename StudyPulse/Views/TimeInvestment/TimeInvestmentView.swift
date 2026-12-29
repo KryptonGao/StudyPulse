@@ -59,10 +59,7 @@ struct TimeInvestmentView: View {
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical, DesignToken.Spacing.large)
         }
-        .background(
-            Color(.systemGroupedBackground)
-                .opacity(DesignToken.Opacity.rootBackground)
-        )
+        .spPageCanvas()
         .navigationTitle("time.investment.title".localized())
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

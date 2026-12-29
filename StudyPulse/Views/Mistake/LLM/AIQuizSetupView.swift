@@ -142,8 +142,7 @@ struct AIQuizSetupView: View {
         ZStack {
             // 整页底色
             // Page-wide background color.
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            SPAmbientBackground()
 
             // 出题中 → 显示 loading,否则 → 显示 setup form
             // Show loading while generating, otherwise the setup form.
@@ -211,7 +210,7 @@ struct AIQuizSetupView: View {
                         .pickerStyle(.menu)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
-                        .background(Color(.secondarySystemGroupedBackground))
+                        .spGlass(cornerRadius: 16)
                         .cornerRadius(10)
                     }
 
@@ -305,7 +304,7 @@ struct AIQuizSetupView: View {
                     }
                 }
                 .padding()
-                .background(Color(.secondarySystemGroupedBackground))
+                .spGlass(cornerRadius: 16)
                 .cornerRadius(16)
                 .padding(.horizontal)
 
@@ -349,7 +348,7 @@ struct AIQuizSetupView: View {
                     }
                 }
                 .padding()
-                .background(Color(.secondarySystemGroupedBackground))
+                .spGlass(cornerRadius: 16)
                 .cornerRadius(16)
                 .padding(.horizontal)
 

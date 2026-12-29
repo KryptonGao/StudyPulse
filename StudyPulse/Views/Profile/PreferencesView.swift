@@ -23,6 +23,7 @@ struct PreferencesView: View {
                 languageSection
                 restartSection
             }
+            .spFormCanvas()
             .navigationTitle("Preferences".localized())
             .navigationBarTitleDisplayMode(.inline)
             .adaptiveMaxWidth(640)

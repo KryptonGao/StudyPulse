@@ -19,7 +19,7 @@ struct ExamAutopsyView: View {
                 if let report = vm.record.report { reportCard(report) }
             }.padding(.horizontal, DesignToken.Spacing.secondaryHorizontal).padding(.vertical, DesignToken.Spacing.large)
         }
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .spPageCanvas()
         .navigationTitle("考试复盘")
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } } }
         .alert("复盘提示", isPresented: Binding(get: { vm.errorMessage != nil }, set: { if !$0 { vm.errorMessage=nil } })) { Button("好") { vm.errorMessage=nil } } message: { Text(vm.errorMessage ?? "") }

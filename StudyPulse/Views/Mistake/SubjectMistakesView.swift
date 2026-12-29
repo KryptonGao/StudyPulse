@@ -69,7 +69,7 @@ struct SubjectMistakesView: View {
         .navigationTitle(subject.localized())
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "Search mistakes...".localized())
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .debugLayoutBoundsAuto()
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

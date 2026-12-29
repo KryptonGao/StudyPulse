@@ -62,6 +62,7 @@ struct MistakePatternDetailView: View {
                 }
             }
         }
+        .spFormCanvas()
         .navigationTitle(summary.pattern.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }

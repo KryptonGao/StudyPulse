@@ -20,6 +20,7 @@ struct BrainUsageSettingsView: View {
                 }
                 Section { Text("Points: mistake review 3, grade entry 5, focus analysis 1 per minute. Dynamic quotas use HRV, sleep, heart rate, breathing rate, exercise, age and grades.".localized()).font(.footnote).foregroundStyle(.secondary) }
             }
+            .spFormCanvas()
             .navigationTitle("Brain Usage".localized())
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done".localized()) { dismiss() } } }
         }

@@ -35,7 +35,7 @@ struct SessionGoalRetroSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Session Complete".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -71,7 +71,7 @@ struct SessionGoalRetroSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private func formatTarget(_ v: Double) -> String {
@@ -139,7 +139,7 @@ struct SessionGoalRetroSheet: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private var difficultySection: some View {
@@ -187,7 +187,7 @@ struct SessionGoalRetroSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private var interruptionSection: some View {
@@ -215,7 +215,7 @@ struct SessionGoalRetroSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private func hydrate() {

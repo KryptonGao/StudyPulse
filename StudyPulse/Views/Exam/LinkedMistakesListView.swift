@@ -62,6 +62,7 @@ struct LinkedMistakesListView: View {
                 }
             }
         }
+        .spFormCanvas()
         .navigationTitle("Linked Mistakes".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

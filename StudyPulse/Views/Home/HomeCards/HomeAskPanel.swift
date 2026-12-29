@@ -229,7 +229,7 @@ struct HomeAskPanel: View {
 #Preview {
     let container = RepositoryContainer()
     return ZStack(alignment: .bottom) {
-        Color(.systemGroupedBackground).ignoresSafeArea()
+        SPAmbientBackground()
         HomeAskPanel(container: container)
             .padding(.horizontal, 16)
             .padding(.bottom, 6)

@@ -60,10 +60,7 @@ struct MasteryCurveView: View {
             legend
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - Header (current score + exposure)

@@ -111,7 +111,7 @@ struct TagGraphView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(.systemGroupedBackground).ignoresSafeArea()
+                SPAmbientBackground()
 
                 if mistakes.isEmpty {
                     emptyState

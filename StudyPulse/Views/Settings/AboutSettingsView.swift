@@ -58,7 +58,7 @@ struct AboutSettingsView: View {
                 debugModeSection
          }
          .listStyle(.insetGrouped)
-         .background(Color(.systemGroupedBackground))
+         .spPageCanvas()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

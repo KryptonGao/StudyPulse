@@ -21,7 +21,7 @@ struct MistakeSetContentSection: View {
     /// 行背景:左侧一条语义色竖条,区分原题 / 错因 / 错解 / 正解。
     /// Row background with a semantic leading bar to tell the four blocks apart.
     private func bar(_ color: Color) -> some View {
-        Color(.secondarySystemGroupedBackground)
+        Color(.secondarySystemBackground)
             .overlay(alignment: .leading) { color.frame(width: 4) }
     }
 
@@ -154,4 +154,5 @@ struct MistakeImageStrip: View {
         MistakeSetContentSection(mistake: m)
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
 }

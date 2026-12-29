@@ -58,7 +58,7 @@ struct MistakePDFGenerationView: View {
             }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Generating PDF".localized())
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(isGenerating)

@@ -79,7 +79,7 @@ struct SettingsView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+            .spPageCanvas()
             .searchable(text: $query, prompt: "settings.v2.search".localized())
             .task { avatarData = await container.loadAvatarAsync() }
             .containerBackground(.clear, for: .navigation)
@@ -170,7 +170,7 @@ struct SettingsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .spGlass(cornerRadius: 16)
         })
         .buttonStyle(.plain)
     }

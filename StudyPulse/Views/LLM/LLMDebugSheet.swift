@@ -275,6 +275,7 @@ struct LLMDebugSheet: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
     }
 
     // MARK: - Reusable rows / 可复用行

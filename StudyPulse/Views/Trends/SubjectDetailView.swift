@@ -89,7 +89,7 @@ struct SubjectDetailView: View {
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
         }
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .spPageCanvas()
         .navigationTitle(container.displayName(for: subject))
         .navigationBarTitleDisplayMode(.large)
         .adaptiveMaxWidth(960)

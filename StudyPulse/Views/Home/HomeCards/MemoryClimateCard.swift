@@ -124,7 +124,7 @@ struct MemoryClimateDetailView: View {
             }
             .padding(20)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .navigationTitle("memory.climate.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -161,7 +161,7 @@ struct MemoryClimateDetailView: View {
                         .foregroundStyle(.tertiary)
                 }
                 .padding(14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                .spGlass(cornerRadius: 16)
             }
         }
     }
@@ -205,7 +205,7 @@ struct MemoryClimateDetailView: View {
             }
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+        .spGlass(cornerRadius: 18)
     }
 
     private var evidenceSection: some View {
@@ -236,7 +236,7 @@ struct MemoryClimateDetailView: View {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                    .spGlass(cornerRadius: 14)
                 }
             }
         }

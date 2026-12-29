@@ -73,7 +73,7 @@ struct TaskDetailView: View {
                         .foregroundColor(Color(.label))
                 }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 时间
             Section(header: Text("Schedule".localized())
@@ -95,7 +95,7 @@ struct TaskDetailView: View {
                         .foregroundColor(daysLeft <= 1 ? Color(.systemRed) : (daysLeft <= 3 ? Color(.systemOrange) : Color(.label)))
                 }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 评估
             Section(header: Text("Assessment".localized())
@@ -125,7 +125,7 @@ struct TaskDetailView: View {
                     }
                 }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 备注
             if !current.notes.isEmpty {
@@ -134,7 +134,7 @@ struct TaskDetailView: View {
                     Text(current.notes)
                         .foregroundColor(Color(.label))
                 }
-                .listRowBackground(Color(.secondarySystemGroupedBackground))
+                .spGlassListRow()
             }
 
             // MARK: - 同步状态
@@ -157,10 +157,11 @@ struct TaskDetailView: View {
                         .foregroundColor(Color(.systemGreen))
                 }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
         }
+        .spFormCanvas()
         .scrollContentBackground(.hidden)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .adaptiveMaxWidth(720)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

@@ -268,7 +268,7 @@ struct HomeBodyMindDetailView: View {
             .padding(.vertical, DesignToken.Spacing.medium)
             .adaptiveMaxWidth()
         }
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .spPageCanvas()
         .containerBackground(.clear, for: .navigation)
         .navigationTitle("home.v2.zone.bodyMind".localized())
         .navigationBarTitleDisplayMode(.inline)

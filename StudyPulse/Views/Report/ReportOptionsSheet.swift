@@ -111,6 +111,7 @@ struct ReportOptionsSheet: View {
                     Text("Output Format".localized())
                 }
             }
+            .spFormCanvas()
             .navigationTitle("Report Options".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

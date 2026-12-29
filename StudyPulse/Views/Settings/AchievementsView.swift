@@ -41,7 +41,7 @@ struct AchievementsView: View {
         }
         .navigationTitle("Achievements".localized())
         .navigationBarTitleDisplayMode(.inline)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()
@@ -71,10 +71,7 @@ struct AchievementsView: View {
             )
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 16)
     }
 
     // MARK: - Tier Section
@@ -99,10 +96,7 @@ struct AchievementsView: View {
             }
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 16)
     }
 
     // MARK: - Badge

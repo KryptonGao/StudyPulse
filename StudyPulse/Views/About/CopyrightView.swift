@@ -111,6 +111,7 @@ struct CopyrightView: View {
                 .padding()
             }
             .adaptiveMaxWidth(640)
+            .spPageCanvas()
             .navigationTitle("Copyright".localized())
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showLicenseSheet) {

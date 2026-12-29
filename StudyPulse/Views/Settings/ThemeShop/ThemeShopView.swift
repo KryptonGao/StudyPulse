@@ -69,7 +69,7 @@ struct ThemeShopView: View {
             }
             .padding(.vertical, 16)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .navigationTitle("theme.shop.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -68,6 +68,7 @@ struct HomeLayoutSettingsView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .spFormCanvas()
             .containerBackground(.clear, for: .navigation)
             .debugModeContainer()
             .debugLayoutBoundsAuto()

@@ -32,7 +32,7 @@ struct SessionGoalSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Set Goal".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -68,7 +68,7 @@ struct SessionGoalSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private func sourceChip(_ src: StudySessionGoalSource) -> some View {
@@ -201,7 +201,7 @@ struct SessionGoalSheet: View {
                 }
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+            .spGlass(cornerRadius: 14)
         }
     }
 
@@ -312,7 +312,7 @@ struct SessionGoalSheet: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(Color(.tertiarySystemFill)))
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - Target
@@ -352,7 +352,7 @@ struct SessionGoalSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private var unitSection: some View {
@@ -375,7 +375,7 @@ struct SessionGoalSheet: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+        .spGlass(cornerRadius: 14)
     }
 
     private var unitLabel: String {

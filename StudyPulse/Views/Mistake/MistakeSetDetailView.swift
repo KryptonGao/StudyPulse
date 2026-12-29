@@ -82,6 +82,7 @@ struct MistakeSetDetailView: View {
             MistakeCorrectionPlanSection(summary: derivedPatternSummary, plan: $correctionPlan)
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .navigationTitle(liveMistake.title)
         .navigationBarTitleDisplayMode(.inline)
         // iPad / 横屏下限制最大宽度 820pt,避免一行太长

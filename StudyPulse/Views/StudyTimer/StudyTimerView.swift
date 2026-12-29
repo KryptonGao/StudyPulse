@@ -63,6 +63,7 @@ struct StudyTimerView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .spPageCanvas()
             .toolbar {
                 if !immersiveLandscapeMode {
                     ToolbarItem(placement: .navigationBarLeading) {

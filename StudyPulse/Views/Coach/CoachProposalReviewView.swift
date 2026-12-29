@@ -31,6 +31,7 @@ struct CoachProposalReviewView: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle("Review proposal".localized())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel".localized()) { dismiss() } }

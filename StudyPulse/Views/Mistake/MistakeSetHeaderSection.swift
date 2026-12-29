@@ -154,4 +154,5 @@ struct MistakeSetHeaderSection: View {
         MistakeSetHeaderSection(mistake: m, tintColor: .blue)
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
 }

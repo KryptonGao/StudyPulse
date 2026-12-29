@@ -87,7 +87,7 @@ struct StudySessionReviewSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Session Review".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -168,10 +168,7 @@ struct StudySessionReviewSheet: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - Chart
@@ -202,10 +199,7 @@ struct StudySessionReviewSheet: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - Annotation list
@@ -222,10 +216,7 @@ struct StudySessionReviewSheet: View {
             }
         )
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - AI section
@@ -263,10 +254,7 @@ struct StudySessionReviewSheet: View {
                     }
                 }
                 .padding(14)
-                .background(
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
+                .spGlass(cornerRadius: 14)
             }
         }
     }

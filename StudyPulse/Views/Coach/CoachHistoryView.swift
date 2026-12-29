@@ -50,9 +50,11 @@ struct CoachHistoryView: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle("Coach History".localized())
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done".localized()) { dismiss() } } }
         }
+        .spSheetCanvas()
     }
 
     private func proposalStatusLabel(_ status: CoachProposalStatus) -> String {

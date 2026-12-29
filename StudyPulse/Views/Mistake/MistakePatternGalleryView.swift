@@ -73,6 +73,7 @@ struct MistakePatternGalleryView: View {
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal)
             .padding(.vertical)
         }
+        .spPageCanvas()
         .navigationTitle("mistake.pattern.gallery.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }

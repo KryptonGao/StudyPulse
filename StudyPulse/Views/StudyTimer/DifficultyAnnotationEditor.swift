@@ -85,6 +85,7 @@ struct DifficultyAnnotationEditor: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle(existing == nil ? "Log Difficulty".localized() : "Edit Annotation".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

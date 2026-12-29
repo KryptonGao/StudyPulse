@@ -66,8 +66,7 @@ struct AIQuizView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
+            SPAmbientBackground()
 
             if isSubmitting {
                 submittingView
@@ -177,7 +176,7 @@ struct AIQuizView: View {
                 .frame(height: 6)
                 .padding(.horizontal)
             }
-            .background(Color(.secondarySystemGroupedBackground))
+            .spGlass(cornerRadius: 16)
 
             // 题目区
             ScrollView {
@@ -201,7 +200,7 @@ struct AIQuizView: View {
                             .font(.body)
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemGroupedBackground))
+                            .spGlass(cornerRadius: 16)
                             .cornerRadius(12)
                     }
                     .padding(.horizontal)
@@ -258,7 +257,7 @@ struct AIQuizView: View {
                 }
             }
             .padding()
-            .background(Color(.secondarySystemGroupedBackground))
+            .spGlass(cornerRadius: 16)
         }
     }
 
@@ -295,7 +294,7 @@ struct AIQuizView: View {
                     .frame(maxWidth: .infinity)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(isSelected ? Color.blue.opacity(0.1) : Color(.secondarySystemGroupedBackground))
+                            .fill(isSelected ? Color.blue.opacity(0.16) : Color(.secondarySystemBackground).opacity(0.72))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
@@ -321,7 +320,7 @@ struct AIQuizView: View {
                 placeholder: "输入您的解答答案，支持 Markdown、化学式与 LaTeX 公式...".localized()
             )
             .frame(minHeight: 280)
-            .background(Color(.secondarySystemGroupedBackground))
+            .spGlass(cornerRadius: 16)
             .cornerRadius(12)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)

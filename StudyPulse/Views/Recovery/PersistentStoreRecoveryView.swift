@@ -76,7 +76,7 @@ struct PersistentStoreRecoveryView: View {
                 .padding(.vertical, 48)
                 .frame(maxWidth: .infinity)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("数据恢复")
             .navigationBarTitleDisplayMode(.inline)
         }

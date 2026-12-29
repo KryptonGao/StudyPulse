@@ -51,10 +51,7 @@ struct ScorePredictionHeaderCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 }
 
@@ -149,7 +146,7 @@ struct ScorePredictionSheet: View {
                     .adaptiveSheet(detents: [.medium, .large])
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .onAppear {
                 guard !didLog else { return }
                 didLog = true
@@ -173,7 +170,7 @@ struct ScorePredictionSheet: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 }
 
@@ -193,7 +190,7 @@ struct ComprehensiveScorePredictionSheet: View {
                     .padding(.horizontal)
                     .padding(.vertical, 16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Score Prediction".localized())
             .navigationBarTitleDisplayMode(.inline)
             .llmDebugButton(caller: "ScorePrediction-Comprehensive")

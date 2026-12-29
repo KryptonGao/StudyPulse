@@ -103,6 +103,7 @@ struct MistakePDFExportSheet: View {
                 imageSection
                 summarySection
             }
+            .spFormCanvas()
             .navigationTitle("Export PDF".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

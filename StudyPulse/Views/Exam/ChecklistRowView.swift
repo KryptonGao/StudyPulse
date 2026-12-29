@@ -41,6 +41,7 @@ struct ChecklistRowView: View {
         ChecklistRowView(item: ExamChecklistItem(title: "身份证", sortOrder: 0), onToggle: {})
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
 }
 
 #Preview("Mixed") {
@@ -50,4 +51,5 @@ struct ChecklistRowView: View {
         ChecklistRowView(item: ExamChecklistItem(title: "2B 铅笔 + 橡皮", sortOrder: 2), onToggle: {})
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
 }

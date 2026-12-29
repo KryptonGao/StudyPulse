@@ -220,7 +220,7 @@ struct HomeProgressSection: View {
                 StudySuggestionsCard(viewModel: viewModel)
                     .padding(DesignToken.Spacing.large)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Study Suggestions".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

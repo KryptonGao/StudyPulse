@@ -51,6 +51,7 @@ struct PlantDetailView: View {
             }
             .padding(.vertical, 16)
         }
+        .spPageCanvas()
         .navigationTitle("plant.detail.title".localized())
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -87,10 +88,7 @@ struct PlantDetailView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 12)
     }
 
     private var historySection: some View {
@@ -123,10 +121,7 @@ struct PlantDetailView: View {
                         Divider()
                     }
                 }
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
+                .spGlass(cornerRadius: 12)
                 .padding(.horizontal, DesignToken.Spacing.secondaryHorizontal)
             }
         }

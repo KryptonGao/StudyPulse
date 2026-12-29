@@ -30,7 +30,7 @@ struct UserAgreementView: View {
                 .padding()
             }
             .adaptiveMaxWidth(720)
-            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .spPageCanvas()
             .navigationTitle("User Agreement".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -87,7 +87,7 @@ struct UserAgreementView: View {
             .foregroundColor(.secondary)
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
@@ -136,7 +136,7 @@ struct UserAgreementView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -180,7 +180,7 @@ struct UserAgreementView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 

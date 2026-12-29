@@ -137,7 +137,7 @@ struct DailyGoalsConfigView: View {
         .navigationBarTitleDisplayMode(.inline)
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 
     private func saveConfig() {

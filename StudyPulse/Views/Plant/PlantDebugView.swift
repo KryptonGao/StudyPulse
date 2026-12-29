@@ -34,6 +34,7 @@ struct PlantDebugView: View {
             dangerSection
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .navigationTitle("debug.plant.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .alert("debug.plant.resetConfirmTitle".localized(),

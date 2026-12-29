@@ -135,7 +135,7 @@ struct MoodTrendChartView: View {
             .navigationTitle("Mood Trend".localized())
             .navigationBarTitleDisplayMode(.inline)
             .containerBackground(.clear, for: .navigation)
-            .background(Color(.systemGroupedBackground).opacity(0.4).ignoresSafeArea())
+            .spPageCanvas()
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done".localized()) { dismiss() }
@@ -189,7 +189,7 @@ struct MoodTrendChartView: View {
             .font(.caption)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -217,7 +217,7 @@ struct MoodTrendChartView: View {
             .frame(height: 160)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -246,7 +246,7 @@ struct MoodTrendChartView: View {
             .frame(height: 160)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -272,7 +272,7 @@ struct MoodTrendChartView: View {
             }
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 

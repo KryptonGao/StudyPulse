@@ -57,7 +57,7 @@ struct StudySessionDetailView: View {
                         }
                         .padding(16)
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .spPageCanvas()
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
@@ -69,7 +69,7 @@ struct StudySessionDetailView: View {
                         }
                         .padding(16)
                     }
-                    .background(Color(.systemGroupedBackground))
+                    .spPageCanvas()
                 }
             } else {
                 ProgressView()
@@ -179,10 +179,7 @@ struct StudySessionDetailView: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     private func goalSection(for s: StudySession) -> some View {
@@ -254,7 +251,7 @@ struct StudySessionDetailView: View {
                     .foregroundColor(.accentColor)
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+                .spGlass(cornerRadius: 14)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("No goal for this session".localized())
@@ -266,7 +263,7 @@ struct StudySessionDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemGroupedBackground)))
+                .spGlass(cornerRadius: 14)
             }
         }
     }
@@ -299,10 +296,7 @@ struct StudySessionDetailView: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - Annotation list
@@ -319,10 +313,7 @@ struct StudySessionDetailView: View {
             }
         )
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     // MARK: - AI section
@@ -360,10 +351,7 @@ struct StudySessionDetailView: View {
                     }
                 }
                 .padding(14)
-                .background(
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
+                .spGlass(cornerRadius: 14)
             }
         }
     }
@@ -515,6 +503,7 @@ private struct SessionGoalDetailEditSheet: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle("Edit Goal".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

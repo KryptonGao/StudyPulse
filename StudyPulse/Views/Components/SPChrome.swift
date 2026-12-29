@@ -2,8 +2,9 @@
 //  SPChrome.swift
 //  StudyPulse
 //
-//  一级页面的 Liquid Glass 外观：氛围背景、玻璃表面、区块标题、指标。
-//  Liquid Glass chrome for the five top-level pages.
+//  全应用 Liquid Glass 外观：氛围背景、玻璃表面、表单画布、区块标题、指标。
+//  App-wide Liquid Glass chrome: ambient canvas, glass surfaces, form canvas,
+//  section headers, and metrics.
 //
 
 import SwiftUI
@@ -14,10 +15,9 @@ import SwiftUI
 /// Soft ambient light so glass has something to refract, without washing out text.
 struct SPAmbientBackground: View {
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(RepositoryContainer.self) private var container
 
     var body: some View {
-        let accent = container.envManager.effectiveAccentColor
+        let accent = AppEnvironmentManager.shared.effectiveAccentColor
         let hour = Calendar.current.component(.hour, from: Date())
         let warm = hour < 11 || hour >= 18
         ZStack {
@@ -44,12 +44,41 @@ struct SPAmbientBackground: View {
 }
 
 extension View {
-    /// 一级页面画布：透明导航底 + 氛围光。玻璃表面叠在这层之上。
+    /// 页面画布：透明导航底 + 氛围光。玻璃表面叠在这层之上。
+    /// Page canvas: clear navigation chrome plus ambient light for glass to refract.
     func spPageCanvas() -> some View {
         self
             .background { SPAmbientBackground() }
             .containerBackground(.clear, for: .navigation)
             .scrollContentBackground(.hidden)
+    }
+
+    /// Form / List 画布：隐藏系统分组底，露出氛围光，行保持高对比。
+    /// Form / List canvas: hide the grouped fill so ambient light shows through,
+    /// while rows stay high-contrast.
+    func spFormCanvas() -> some View {
+        self
+            .scrollContentBackground(.hidden)
+            .background { SPAmbientBackground() }
+            .containerBackground(.clear, for: .navigation)
+    }
+
+    /// Sheet / 全屏弹层画布：氛围光铺满呈现背景，内容保持高对比。
+    /// Sheet canvas: ambient light fills the presentation background while
+    /// content stays high-contrast.
+    func spSheetCanvas() -> some View {
+        self
+            .spPageCanvas()
+            .presentationBackground { SPAmbientBackground() }
+    }
+
+    /// 列表行玻璃底，浅色/深色都保持文字可读。
+    /// Glass list-row fill that keeps labels readable in light and dark mode.
+    func spGlassListRow() -> some View {
+        self.listRowBackground(
+            Color.clear
+                .spGlass(cornerRadius: 12)
+        )
     }
 
     /// 内容玻璃卡。文字保持 primary，避免玻璃发灰。
@@ -219,5 +248,4 @@ struct SPPressStyle: ButtonStyle {
         .padding()
     }
     .spPageCanvas()
-    .environment(RepositoryContainer())
 }

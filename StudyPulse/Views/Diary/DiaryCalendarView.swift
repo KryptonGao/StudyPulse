@@ -79,8 +79,7 @@ struct DiaryCalendarView: View {
 
             glassBottomPanel
         }
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .spGlass(cornerRadius: 16)
     }
 
     /// 月历区域固定高度:顶部 header + 6 行日期格子
