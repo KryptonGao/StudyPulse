@@ -384,6 +384,7 @@ private struct ManualActivitySheet: View {
                                 kind == .focusMinutes ? "heatmap.manual.minutesUnit".localized() : "heatmap.manual.countUnit".localized()))
                 }
             }
+            .spFormCanvas()
             .navigationTitle("heatmap.manual.title".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -537,7 +538,8 @@ private struct HeatmapDayDetailSheet: View {
         }
         .padding()
     }
-    .background(Color(.systemGroupedBackground))
+    .spPageCanvas()
+        .spHidesTabBar()
     .environment(RepositoryContainer())
     .environment(AchievementManager.shared)
 }

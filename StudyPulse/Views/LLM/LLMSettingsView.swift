@@ -248,7 +248,8 @@ struct LLMSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .refreshable {
             if container.envManager.isCloudSessionLoggedIn {
@@ -720,6 +721,7 @@ private struct LLMProviderEditor: View {
                 .disabled(provider.id == container.envManager.preferences.activeLLMProviderId)
             }
         }
+        .spFormCanvas()
         .navigationTitle("Provider".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

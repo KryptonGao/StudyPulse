@@ -105,6 +105,8 @@ struct RoutineEditorSheet: View {
                     }
                 }
             }
+            .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(isEditing ? "Edit routine".localized() : "New routine".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

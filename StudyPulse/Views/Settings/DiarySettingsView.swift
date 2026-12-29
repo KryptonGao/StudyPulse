@@ -123,11 +123,13 @@ struct DiarySettingsView: View {
                     Text("Removes all diary entries from this device. Apple Health Mindful Session records are not removed.".localized())
                 }
             }
+            .spFormCanvas()
             .navigationTitle("Diary Settings".localized())
             .navigationBarTitleDisplayMode(.inline)
             .containerBackground(.clear, for: .navigation)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground).opacity(0.4).ignoresSafeArea())
+            .spPageCanvas()
+        .spHidesTabBar()
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done".localized()) { dismiss() }

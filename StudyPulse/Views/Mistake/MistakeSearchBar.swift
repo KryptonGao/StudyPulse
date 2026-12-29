@@ -28,41 +28,33 @@ struct MistakeTagSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "tag.fill")
-                    .foregroundColor(.purple)
-                Text("Tags".localized())
-                    .font(.headline)
-                Spacer()
+            HomeZoneHeader(title: "Tags".localized()) {
                 if let onShowTagGraph = onShowTagGraph {
                     Button(action: onShowTagGraph) {
                         Label("Tag Graph".localized(), systemImage: "circle.hexagongrid")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Color.purple)
+                            .font(.subheadline.weight(.semibold))
                     }
                 }
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(tags, id: \.self) { tag in
-                        Button {
-                            searchText = "#\(tag)"
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "number")
-                                    .font(.caption2)
-                                Text(tag)
-                                    .font(.caption.weight(.medium))
+                SPGlassGroup(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(tags, id: \.self) { tag in
+                            Button {
+                                Haptics.selection()
+                                searchText = "#\(tag)"
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "number")
+                                        .font(.caption2)
+                                    Text(tag)
+                                        .font(.caption.weight(.medium))
+                                }
+                                .foregroundStyle(.primary)
                             }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule().fill(Color.purple.opacity(0.85))
-                            )
+                            .buttonStyle(.glass)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }

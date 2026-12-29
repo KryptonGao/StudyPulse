@@ -44,8 +44,7 @@ struct AIWaitingView: View {
 
     var body: some View {
         ZStack {
-            AIChatFlowingBackground()
-                .ignoresSafeArea()
+            SPAmbientBackground()
 
             VStack(spacing: 22) {
                 mark

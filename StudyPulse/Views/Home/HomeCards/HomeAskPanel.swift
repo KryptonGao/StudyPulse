@@ -94,7 +94,9 @@ struct HomeAskPanel: View {
         .frame(height: currentHeight)
         .frame(maxWidth: .infinity)
         .clipShape(shape)
-        .aiGlass(shape, interactive: !isExpanded)
+        .background {
+            Color.clear.glassEffect(.regular.interactive(), in: shape)
+        }
         .shadow(color: .black.opacity(isExpanded ? 0.16 : 0.08), radius: isExpanded ? 22 : 12, y: 4)
     }
 
@@ -110,7 +112,7 @@ struct HomeAskPanel: View {
                     .foregroundStyle(LinearGradient(colors: [.purple, accent], startPoint: .topLeading, endPoint: .bottomTrailing))
                 Text(placeholder)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.primary.opacity(0.7))
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 Image(systemName: "arrow.up")
@@ -227,7 +229,7 @@ struct HomeAskPanel: View {
 #Preview {
     let container = RepositoryContainer()
     return ZStack(alignment: .bottom) {
-        Color(.systemGroupedBackground).ignoresSafeArea()
+        SPAmbientBackground()
         HomeAskPanel(container: container)
             .padding(.horizontal, 16)
             .padding(.bottom, 6)

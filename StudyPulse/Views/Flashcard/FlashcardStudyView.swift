@@ -124,12 +124,7 @@ struct FlashcardStudyView: View {
         ZStack {
             // 背景渐变
             // Background gradient.
-            LinearGradient(
-                colors: [Color.purple.opacity(0.18), Color.blue.opacity(0.12), Color(.systemBackground)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            SPAmbientBackground()
 
             if viewModel.showingSummary {
                 FlashcardSessionSummaryView(stats: viewModel.stats) {
@@ -146,6 +141,7 @@ struct FlashcardStudyView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .spHidesTabBar()
         .toolbar { toolbar }
         .overlay(alignment: .topTrailing) { calculatorFAB }
         .overlay(alignment: .topTrailing) {

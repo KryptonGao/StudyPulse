@@ -120,7 +120,7 @@ struct PlantHomeCard: View {
     PlantHomeCard()
         .environment(RepositoryContainer())
         .padding()
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
 }
 
 #Preview("Plant Card - Hidden") {
@@ -128,7 +128,7 @@ struct PlantHomeCard: View {
     PlantHomeCard()
         .environment(container)
         .padding()
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
         .onAppear {
             container.envManager.preferences.plantCardEnabled = false
         }

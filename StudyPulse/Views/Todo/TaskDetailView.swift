@@ -2,8 +2,8 @@
 //  TaskDetailView.swift
 //  StudyPulse
 //
-//  作业 / 阅读材料任务详情页：展示完整字段、提供标记完成、编辑、绑定到系统 Reminders。
-//  Task detail page: shows full fields, supports toggle completion, edit, and binding to system Reminders.
+//  作业 / 阅读材料任务详情页：Hero 头部 + 分组玻璃信息卡 + 完成与提醒操作。
+//  Task detail page: hero header, grouped glass info cards, and completion / reminder actions.
 //
 
 import SwiftUI
@@ -14,8 +14,8 @@ struct TaskDetailView: View {
     @State private var showingEditSheet: Bool = false
     @State private var showingReminderAlert: Bool = false
     @State private var reminderAlertMessage: String = ""
+    @State private var completePulse = false
 
-    /// 用于反映 container 中实时状态（例如外部删除后页面同步）
     private var currentTask: TaskItem? {
         container.taskRepo.taskItems.first(where: { $0.id == task.id })
     }
@@ -54,113 +54,85 @@ struct TaskDetailView: View {
 
     @ViewBuilder
     private func contentBody(for current: TaskItem) -> some View {
-        Form {
-            // MARK: - 概览
-            Section(header: Text("Overview".localized())
-                .foregroundColor(Color(.secondaryLabel))) {
-                HStack {
-                    Image(systemName: current.type == .homework ? "pencil.and.list.clipboard" : "book.fill")
-                        .foregroundColor(typeColor)
-                    Text(typeLabel)
-                        .font(.subheadline)
-                        .foregroundColor(Color(.label))
-                    Spacer()
-                }
-                LabeledContent("Title".localized(), value: current.title)
-                    .foregroundColor(Color(.label))
-                if !current.subject.isEmpty {
-                    LabeledContent("Subject".localized(), value: current.subject)
-                        .foregroundColor(Color(.label))
-                }
-            }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+        let daysLeft = Calendar.current.dateComponents([.day], from: Date(), to: current.dueDate).day ?? 0
+        let dueTint: Color = daysLeft <= 1 ? .red : (daysLeft <= 3 ? .orange : .primary)
 
-            // MARK: - 时间
-            Section(header: Text("Schedule".localized())
-                .foregroundColor(Color(.secondaryLabel))) {
-                LabeledContent("Due Date".localized(),
-                               value: current.dueDate.formatted(date: .complete, time: .shortened))
-                    .foregroundColor(Color(.label))
-                LabeledContent("Reminder Time".localized(),
-                               value: current.reminderDate.formatted(date: .abbreviated, time: .shortened))
-                    .foregroundColor(Color(.label))
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignToken.Spacing.large) {
+                hero(for: current, daysLeft: daysLeft, dueTint: dueTint)
 
-                HStack {
-                    Text("Days Until Due".localized())
-                        .foregroundColor(Color(.label))
-                    Spacer()
-                    let daysLeft = Calendar.current.dateComponents([.day], from: Date(), to: current.dueDate).day ?? 0
-                    Text("\(max(0, daysLeft)) " + "days".localized())
-                        .fontWeight(.semibold)
-                        .foregroundColor(daysLeft <= 1 ? Color(.systemRed) : (daysLeft <= 3 ? Color(.systemOrange) : Color(.label)))
+                section("Overview".localized()) {
+                    SPGlassInfoRow(title: "Title".localized(), value: current.title)
+                    SPRowDivider()
+                    if !current.subject.isEmpty {
+                        SPGlassInfoRow(title: "Subject".localized(), value: current.subject.localized())
+                        SPRowDivider()
+                    }
+                    SPGlassInfoRow(title: typeLabel, value: current.isCompleted ? "Completed".localized() : "Pending".localized())
                 }
-            }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
 
-            // MARK: - 评估
-            Section(header: Text("Assessment".localized())
-                .foregroundColor(Color(.secondaryLabel))) {
-                HStack {
-                    Text("Importance".localized())
-                        .foregroundColor(Color(.label))
-                    Spacer()
-                    HStack(spacing: 2) {
-                        ForEach(1...5, id: \.self) { i in
-                            Image(systemName: i <= current.importance ? "star.fill" : "star")
-                                .foregroundColor(i <= current.importance ? .yellow : Color(.tertiaryLabel))
-                        }
+                section("Schedule".localized()) {
+                    SPGlassInfoRow(
+                        title: "Due Date".localized(),
+                        value: current.dueDate.formatted(date: .abbreviated, time: .shortened)
+                    )
+                    SPRowDivider()
+                    SPGlassInfoRow(
+                        title: "Reminder Time".localized(),
+                        value: current.reminderDate.formatted(date: .abbreviated, time: .shortened)
+                    )
+                    SPRowDivider()
+                    SPGlassInfoRow(
+                        title: "Days Until Due".localized(),
+                        value: "\(max(0, daysLeft)) " + "days".localized(),
+                        valueTint: dueTint
+                    )
+                }
+
+                section("Assessment".localized()) {
+                    HStack {
+                        Text("Importance".localized())
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        SPStarRating(value: importanceBinding(for: current))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+
+                if !current.notes.isEmpty {
+                    section("Notes".localized()) {
+                        Text(current.notes)
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
                     }
                 }
-                HStack {
-                    Text("Status".localized())
-                        .foregroundColor(Color(.label))
-                    Spacer()
-                    if current.isCompleted {
-                        Label("Completed".localized(), systemImage: "checkmark.circle.fill")
-                            .foregroundColor(Color(.systemGreen))
-                            .font(.subheadline)
+
+                section("Reminders".localized()) {
+                    if current.reminderEventId == nil {
+                        Button {
+                            addToReminders(current)
+                        } label: {
+                            Label("Add to System Reminders".localized(), systemImage: "bell.badge")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(16)
+                        }
+                        .buttonStyle(.plain)
                     } else {
-                        Text("Pending".localized())
-                            .foregroundColor(.secondary)
+                        Label("Synced".localized(), systemImage: "bell.fill")
+                            .foregroundStyle(.green)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
                     }
                 }
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
-
-            // MARK: - 备注
-            if !current.notes.isEmpty {
-                Section(header: Text("Notes".localized())
-                    .foregroundColor(Color(.secondaryLabel))) {
-                    Text(current.notes)
-                        .foregroundColor(Color(.label))
-                }
-                .listRowBackground(Color(.secondarySystemGroupedBackground))
-            }
-
-            // MARK: - 同步状态
-            Section(header: Text("Reminders".localized())
-                .foregroundColor(Color(.secondaryLabel)),
-                    footer: Text(current.reminderEventId == nil
-                                 ? "This task is not synced to system Reminders.".localized()
-                                 : "Synced with the system Reminders app.".localized())) {
-                if current.reminderEventId == nil {
-                    Button(action: { addToReminders(current) }) {
-                        HStack {
-                            Image(systemName: "bell.badge")
-                                .foregroundColor(.accentColor)
-                            Text("Add to System Reminders".localized())
-                                .foregroundColor(.accentColor)
-                        }
-                    }
-                } else {
-                    Label("Synced".localized(), systemImage: "bell.fill")
-                        .foregroundColor(Color(.systemGreen))
-                }
-            }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .padding(.horizontal, DesignToken.Spacing.secondaryHorizontal)
+            .padding(.vertical, 16)
+            .padding(.bottom, 36)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
         .adaptiveMaxWidth(720)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -171,7 +143,7 @@ struct TaskDetailView: View {
                         Label("Edit".localized(), systemImage: "pencil")
                     }
                     Button {
-                        container.setTaskCompletion(current.id, isCompleted: !current.isCompleted)
+                        toggleCompletion(current)
                     } label: {
                         if current.isCompleted {
                             Label("Mark Pending".localized(), systemImage: "circle")
@@ -195,6 +167,93 @@ struct TaskDetailView: View {
         }
     }
 
+    private func hero(for current: TaskItem, daysLeft: Int, dueTint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Label(typeLabel, systemImage: current.type == .homework ? "pencil.and.list.clipboard" : "book.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(typeColor)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .spGlass(cornerRadius: 12, interactive: true)
+                if !current.subject.isEmpty {
+                    Text(current.subject.localized())
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .spGlass(cornerRadius: 12)
+                }
+                Spacer()
+                Text(daysLeft <= 0 ? "todo.v2.today".localized() : String(format: "todo.v2.inDays".localized(), daysLeft))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(dueTint)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .spGlass(cornerRadius: 12)
+            }
+
+            Text(current.title)
+                .font(.system(.title2, design: .rounded, weight: .bold))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                toggleCompletion(current)
+            } label: {
+                Label(
+                    current.isCompleted ? "Mark Pending".localized() : "Mark Completed".localized(),
+                    systemImage: current.isCompleted ? "arrow.uturn.backward.circle" : "checkmark.circle.fill"
+                )
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            .scaleEffect(completePulse ? 1.04 : 1)
+            .overlay {
+                if completePulse {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.55), lineWidth: 2)
+                        .blur(radius: 0.4)
+                }
+            }
+        }
+        .spSurface(padding: 16)
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            SPGlassGroupCard { content() }
+        }
+    }
+
+    private func importanceBinding(for current: TaskItem) -> Binding<Int> {
+        Binding(
+            get: { currentTask?.importance ?? current.importance },
+            set: { newValue in
+                var updated = currentTask ?? current
+                updated.importance = newValue
+                container.taskRepo.update(updated, reminderResult: nil)
+            }
+        )
+    }
+
+    private func toggleCompletion(_ current: TaskItem) {
+        let next = !current.isCompleted
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) {
+            completePulse = true
+            container.setTaskCompletion(current.id, isCompleted: next)
+        }
+        if next { Haptics.success() } else { Haptics.impact(.light) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+            withAnimation(.easeOut(duration: 0.2)) { completePulse = false }
+        }
+    }
+
     private func addToReminders(_ current: TaskItem) {
         Task {
             do {
@@ -209,11 +268,13 @@ struct TaskDetailView: View {
                     container.taskRepo.update(current, reminderResult: result)
                     reminderAlertMessage = "Added to system Reminders.".localized()
                     showingReminderAlert = true
+                    Haptics.success()
                 }
             } catch {
                 await MainActor.run {
                     reminderAlertMessage = "Failed: \(error.localizedDescription)"
                     showingReminderAlert = true
+                    Haptics.error()
                 }
             }
         }

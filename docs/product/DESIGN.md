@@ -8,10 +8,12 @@
 
 ## 1. Design Goals
 
-1. **Calm by default.** StudyPulse is used between classes and during long
-   study sessions; visual noise should be low. The default style is `minimal`.
+1. **Readable first.** Top-level pages put one decision and one focal
+   number in view before any secondary chrome. Body copy uses the default
+   system face so Chinese and Latin mix cleanly; metrics use rounded
+   tabular figures.
 2. **One-screen-at-a-time mental model.** Each tab owns one decision area
-   (Home, Trends, Mistakes, Exams, Settings) and never bleeds content into
+   (Home, Trends, Mistakes, Todo, Coach) and never bleeds content into
    another tab.
 3. **Customizable without config fatigue.** All Home cards are visible by
    default; users only opt in to *hiding* cards, never to a layout editor.
@@ -19,75 +21,61 @@
    a real sidebar + multi-column layout.
 5. **Numbers carry meaning.** Score colours and chart scales communicate
    performance at a glance, not just on tap.
+6. **Liquid Glass.** Every page, detail screen, form, and sheet sits on a
+   soft ambient canvas and uses native `glassEffect` surfaces, interactive
+   glass controls, and the system Liquid Glass tab bar. Grouped rows share
+   one rounded glass container. Pushed pages hide the tab bar so it cannot
+   cover content. Text stays high-contrast in light and dark. Reduce
+   Transparency and image/PDF export fall back to opaque surfaces.
 
 ---
 
-## 2. Design System (`AppStyle`)
+## 2. Design System (`DesignToken` + `SPChrome`)
 
-`Managers/AppStyle.swift` defines a single enum with three style variants.
-The variant is a static, compile-time constant (not a user setting today)
-that drives corner radii, spacing, background gradients, borders, and the
-`isDark` flag for text colour resolution.
+`Managers/Core/DesignToken.swift` is the token source (spacing, radius,
+semantic type). `Views/Components/SPChrome.swift` is the app-wide
+surface kit: `SPAmbientBackground`, `spPageCanvas()`, `spFormCanvas()`,
+`spSurface()`, `spListSurface()`, `SPGlassGroup`, `SPSectionHeader`,
+`SPMetric`, `SPRowDivider`, `SPGlassGroupCard`, `SPStarRating`,
+`spHidesTabBar()`, and `spRootTabClearance()`. Glass is drawn on a
+clear background so labels stay sharp in light and dark mode. Grouped
+detail rows share one rounded container with hairline dividers. Pushed
+pages hide the tab bar. Root tabs keep the last scroll item above the
+floating tab bar. That clearance lives on the root scroll view, so a
+pushed detail page still uses the full screen. Mistake detail keeps the
+AI action bar below the scroll area so the bar never covers the question.
+Default `.cardSkin()` now uses the same glass surface; Theme Shop
+previews still render explicit skins.
 
-| Style        | Corner radius | Spacing | Border width | Background         | Mood              |
-|--------------|---------------|---------|--------------|--------------------|-------------------|
-| `minimal`    | 12 pt         | 16 pt   | 0 pt         | System grouped bg  | Quiet, default    |
-| `literature` | 16 pt         | 20 pt   | 0 pt         | System grouped bg  | Soft, paper-like  |
-| `tech`       | 10 pt         | 14 pt   | 1.5 pt       | Indigo→purple gradient | Neon dashboard |
+Shared tokens:
 
-Tokens driven by `AppStyle`:
+| Token | Value | Use |
+|-------|-------|-----|
+| Canvas | Ambient gradient | Page background behind glass |
+| Surface | `glassEffect(.regular)` | Cards, lists, chips |
+| Card radius | 18 pt | First-layer surfaces |
+| Section gap | 28 pt | Vertical rhythm between zones |
+| Page inset | 20 pt iPhone / 28 pt iPad | Outer padding |
 
-```swift
-cardCornerRadius        // 12 | 16 | 10
-cardBorderWidth         // 0  | 0  | 1.5
-sectionSpacing          // 16 | 20 | 14
-buttonCornerRadius      // 12 | 16 | 10
-statCardCornerRadius    // 10 | 14 | 8
-isDark                  // false | false | true
-```
-
-Helper views in the same file (`accentButtonBackground`, `cardBorder`,
-`neonBorder`, `statCardBorder`, `cyanBorder`) collapse "if isDark, render
-a neon stroke, else render an invisible clear stroke" into a single call
-site. Feature views should not branch on style — they call these helpers.
+Theme Shop card skins still apply when a view asks for an explicit skin.
+Default cards and form canvases use `SPChrome` so contrast stays high
+in both appearances.
 
 ---
 
 ## 3. Colour Palette
 
-### 3.1 System palette (default, light + dark)
-Driven by `UIColor` semantic colours via `ColorExtensions.swift`:
+### 3.1 System palette (light + dark)
+Driven by `UIColor` semantic colours:
 
-- `systemBackground`, `secondarySystemGroupedBackground`
+- `systemBackground` canvas, `secondarySystemBackground` surface
 - `.secondary`, `.tertiaryLabel`
-- `Color.accentColor` (tint comes from `Assets.xcassets/AccentColor`)
+- Accent from `AppEnvironmentManager.effectiveAccentColor`
 
-### 3.2 Tech-style palette
-Hard-coded `Color(red:green:blue:)` values; intentionally not theme-aware
-because the tech style IS the theme.
+Score colours stay semantic (green / blue / orange / red) so they remain
+readable in Dark Mode.
 
-| Token                | RGB                       | Used for            |
-|----------------------|---------------------------|---------------------|
-| Deep indigo          | `(0.05, 0.05, 0.15)`      | Root background start |
-| Deep violet          | `(0.10, 0.05, 0.20)`      | Root background mid  |
-| Indigo blue          | `(0.05, 0.08, 0.18)`      | Root background end  |
-| Card gradient A      | `(0.08, 0.06, 0.20)`      | Card surface         |
-| Card gradient B      | `(0.12, 0.06, 0.25)`      | Card surface         |
-| Stat gradient A      | `(0.10, 0.06, 0.22)`      | Stat card surface    |
-| Stat gradient B      | `(0.08, 0.05, 0.18)`      | Stat card surface    |
-| Quote gradient A     | `(0.08, 0.04, 0.20)`      | Daily quote surface  |
-| Quote gradient B     | `(0.15, 0.05, 0.25)`      | Daily quote surface  |
-| Exam gradient A      | `(0.06, 0.04, 0.15)`      | Exam card surface    |
-| Exam gradient B      | `(0.10, 0.05, 0.20)`      | Exam card surface    |
-
-Accent gradients (tech only):
-- **Accent button**: `Color.cyan → Color.purple` (horizontal)
-- **Card border**: `Color.cyan.opacity(0.5) → Color.purple.opacity(0.5)`
-- **Neon border**: `Color.cyan.opacity(0.3) → Color.purple.opacity(0.3)`
-- **Stat border**: `Color.cyan.opacity(0.25)` 1 pt
-- **Cyan border**: `Color.cyan.opacity(0.2)` 0.5 pt
-
-### 3.3 Score colour mapping (`ScoreColor.swift`)
+### 3.2 Score colour mapping (`ScoreColor.swift`)
 Proportional to `score / fullScore` — **not** absolute:
 
 | Score rate | Colour    | Rationale                       |
@@ -109,12 +97,12 @@ We rely on SwiftUI text styles, never raw point sizes. Mapping:
 
 | Role               | Style          | Notes                              |
 |--------------------|----------------|------------------------------------|
-| Greeting           | `.largeTitle`  | Bold weight on Home                |
-| Section title      | `.headline`    | Bold, used in card headers         |
-| Body               | `.body`        | Standard content                    |
-| Subhead            | `.subheadline` | List rows, card metadata            |
-| Caption            | `.caption`     | Hints, timestamps, unit labels      |
-| Stat number        | `.system(size:weight:)` | Override only for hero numbers; e.g. `.system(size: 28, weight: .bold, design: .rounded)` for the four main stats |
+| Greeting           | `DesignToken.Font.titleLarge` | Default face, bold |
+| Section title      | `DesignToken.Font.titleSmall` | Headline, used in zone headers |
+| Body               | `.body`        | Default face for CJK/Latin mix |
+| Subhead            | `.subheadline` | List rows, card metadata |
+| Caption            | `.caption`     | Hints, timestamps, unit labels |
+| Stat number        | `DesignToken.Font.metric*` | Rounded + `.monospacedDigit()` |
 
 All copy goes through `"…".localized()` — never ship an inline string.
 

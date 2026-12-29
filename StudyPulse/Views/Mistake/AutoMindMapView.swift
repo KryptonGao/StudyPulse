@@ -88,8 +88,7 @@ struct AutoMindMapView: View {
             ZStack {
                 // 1. 背景底色
                 // 1. Background color.
-                Color(.systemGroupedBackground)
-                    .ignoresSafeArea()
+                SPAmbientBackground()
                 
                 // 2. 主体状态分流渲染
                 // 2. Conditional rendering based on loading state.
@@ -356,7 +355,7 @@ struct AutoMindMapView: View {
                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
                 .foregroundColor(.primary)
                 .padding(.horizontal, 16).padding(.vertical, 8)
-                .background(Capsule().fill(Color(.secondarySystemGroupedBackground)))
+                .spGlass(cornerRadius: 20)
                 .overlay(Capsule().stroke(container.envManager.effectiveAccentColor.opacity(0.55), lineWidth: 1.8))
         case .knowledgePoint(let name):
             Text(name)
@@ -372,7 +371,7 @@ struct AutoMindMapView: View {
             }
             .foregroundColor(.primary)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(Color(.secondarySystemGroupedBackground)))
+            .spGlass(cornerRadius: 16)
             .overlay(Capsule().stroke(Color.red.opacity(0.25), lineWidth: 0.8))
         }
     }
@@ -408,11 +407,7 @@ struct AutoMindMapView: View {
                 .foregroundColor(.primary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(
-                    Capsule()
-                        .fill(Color(.secondarySystemGroupedBackground))
-                        .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
-                )
+                .spGlass(cornerRadius: 20)
                 .overlay(
                     Capsule()
                         .stroke(container.envManager.effectiveAccentColor.opacity(0.55), lineWidth: 1.8)
@@ -460,11 +455,7 @@ struct AutoMindMapView: View {
                 .foregroundColor(.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(
-                    Capsule()
-                        .fill(Color(.secondarySystemGroupedBackground))
-                        .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
-                )
+                .spGlass(cornerRadius: 16)
                 .overlay(
                     Capsule()
                         .stroke(Color.red.opacity(0.25), lineWidth: 0.8)
@@ -514,11 +505,7 @@ struct AutoMindMapView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(
-                Capsule()
-                    .fill(Color(.secondarySystemGroupedBackground).opacity(0.9))
-                    .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
-            )
+            .spGlass(cornerRadius: 16)
             .padding(.bottom, 4)
             
             // B. 节点图例卡片
@@ -530,11 +517,7 @@ struct AutoMindMapView: View {
                 legendItem(title: "Mistake".localized(), color: .red)
             }
             .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color(.secondarySystemGroupedBackground).opacity(0.9))
-                    .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
-            )
+            .spGlass(cornerRadius: 12)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)

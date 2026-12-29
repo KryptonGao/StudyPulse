@@ -17,103 +17,111 @@ import SwiftStreamingMarkdown
 /// wrong solution / correct solution (all rendered via `MarkdownView`).
 struct MistakeSetContentSection: View {
     let mistake: MistakeNote
-
-    /// 行背景:左侧一条语义色竖条,区分原题 / 错因 / 错解 / 正解。
-    /// Row background with a semantic leading bar to tell the four blocks apart.
-    private func bar(_ color: Color) -> some View {
-        Color(.secondarySystemGroupedBackground)
-            .overlay(alignment: .leading) { color.frame(width: 4) }
-    }
+    @State private var wrongExpanded = true
+    @State private var correctExpanded = true
 
     var body: some View {
-        // Question Section
-        // 原题段:MarkdownView + 题图横滑(若存在)
-        // Question section: MarkdownView + question-image strip (if any).
-        if !mistake.originalQuestion.isEmpty {
-            Section(header: Text("Original Question".localized())) {
-                MarkdownView(
-                    // normalisingSingleDollarMath 把 "$...$" → "$ ... $",
-                    // 让 SwiftUI Markdown / MathJax 都能正确解析
-                    // normalisingSingleDollarMath rewrites "$...$" to "$ ... $"
-                    // so both SwiftUI Markdown and MathJax render it.
-                    text: mistake.originalQuestion.normalisingSingleDollarMath(),
-                    config: .previewConfig
-                )
-                .fixedSize(horizontal: false, vertical: true)
-
-                if !mistake.questionImages.isEmpty {
-                    MistakeImageStrip(images: mistake.questionImages)
+        VStack(alignment: .leading, spacing: 18) {
+            if !mistake.originalQuestion.isEmpty {
+                contentCard(title: "Original Question".localized(), tint: .blue) {
+                    MarkdownView(
+                        text: mistake.originalQuestion.normalisingSingleDollarMath(),
+                        config: .previewConfig
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !mistake.questionImages.isEmpty {
+                        MistakeImageStrip(images: mistake.questionImages)
+                    }
                 }
             }
-            .listRowBackground(bar(.blue))
-        }
 
-        // Error Reason Section
-        // 错因段:MarkdownView + 错因图(若存在)
-        // Error reason section: MarkdownView + reason images (if any).
-        if !mistake.errorReason.isEmpty {
-            Section(header: Text("Error Reason".localized())) {
-                MarkdownView(
-                    text: mistake.errorReason.normalisingSingleDollarMath(),
-                    config: .previewConfig
-                )
-                .fixedSize(horizontal: false, vertical: true)
-
-                if !mistake.reasonImages.isEmpty {
-                    MistakeImageStrip(images: mistake.reasonImages)
+            if !mistake.errorReason.isEmpty {
+                contentCard(title: "Error Reason".localized(), tint: .orange) {
+                    MarkdownView(
+                        text: mistake.errorReason.normalisingSingleDollarMath(),
+                        config: .previewConfig
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !mistake.reasonImages.isEmpty {
+                        MistakeImageStrip(images: mistake.reasonImages)
+                    }
                 }
             }
-            .listRowBackground(bar(.orange))
-        }
 
-        // Wrong Solution Section
-        // 错解段:红 ✗ 图标作为 header 装饰
-        // Wrong-solution section: red ✗ icon in the header.
-        if !mistake.wrongSolution.isEmpty {
-            Section {
-                MarkdownView(
-                    text: mistake.wrongSolution.normalisingSingleDollarMath(),
-                    config: .previewConfig
-                )
-                .fixedSize(horizontal: false, vertical: true)
-                .listRowBackground(bar(.red))
-
-                if !mistake.wrongSolutionImages.isEmpty {
-                    MistakeImageStrip(images: mistake.wrongSolutionImages)
+            if !mistake.wrongSolution.isEmpty {
+                disclosureCard(
+                    title: "Wrong Solution".localized(),
+                    icon: "xmark.circle.fill",
+                    tint: .red,
+                    expanded: $wrongExpanded
+                ) {
+                    MarkdownView(
+                        text: mistake.wrongSolution.normalisingSingleDollarMath(),
+                        config: .previewConfig
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !mistake.wrongSolutionImages.isEmpty {
+                        MistakeImageStrip(images: mistake.wrongSolutionImages)
+                    }
                 }
             }
-            header: {
-                HStack(spacing: 6) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.red)
-                    Text("Wrong Solution".localized())
-                }
-            }
-        }
 
-        // Correct Solution Section
-        // 正解段:绿 ✓ 图标作为 header 装饰
-        // Correct-solution section: green ✓ icon in the header.
-        if !mistake.correctSolution.isEmpty {
-            Section {
-                MarkdownView(
-                    text: mistake.correctSolution.normalisingSingleDollarMath(),
-                    config: .previewConfig
-                )
-                .fixedSize(horizontal: false, vertical: true)
-                .listRowBackground(bar(.green))
-
-                if !mistake.correctSolutionImages.isEmpty {
-                    MistakeImageStrip(images: mistake.correctSolutionImages)
-                }
-            } header: {
-                HStack(spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
-                    Text("Correct Solution".localized())
+            if !mistake.correctSolution.isEmpty {
+                disclosureCard(
+                    title: "Correct Solution".localized(),
+                    icon: "checkmark.circle.fill",
+                    tint: .green,
+                    expanded: $correctExpanded
+                ) {
+                    MarkdownView(
+                        text: mistake.correctSolution.normalisingSingleDollarMath(),
+                        config: .previewConfig
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    if !mistake.correctSolutionImages.isEmpty {
+                        MistakeImageStrip(images: mistake.correctSolutionImages)
+                    }
                 }
             }
         }
+    }
+
+    private func contentCard<Content: View>(title: String, tint: Color, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            content()
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .leading) { tint.frame(width: 4) }
+                .spGlass(cornerRadius: 18)
+        }
+    }
+
+    private func disclosureCard<Content: View>(
+        title: String,
+        icon: String,
+        tint: Color,
+        expanded: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        DisclosureGroup(isExpanded: expanded) {
+            content()
+                .padding(.top, 8)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                Text(title)
+                    .font(.body.weight(.semibold))
+            }
+        }
+        .padding(14)
+        .background(alignment: .leading) { tint.frame(width: 4) }
+        .spGlass(cornerRadius: 18)
+        .onChange(of: expanded.wrappedValue) { _, _ in Haptics.selection() }
     }
 }
 
@@ -150,8 +158,10 @@ struct MistakeImageStrip: View {
         wrongSolution: "x = -b/2a = -(-4)/(2·1) = **2**  ←  算错符号",
         correctSolution: "顶点坐标: \\((2, -1)\\)。\n\n- 先配方: \\(x^2 - 4x + 3 = (x-2)^2 - 1\\)\n- 所以顶点为 (2, -1)"
     )
-    List {
+    ScrollView {
         MistakeSetContentSection(mistake: m)
+            .padding()
     }
-    .listStyle(.insetGrouped)
+    .spPageCanvas()
+    .spHidesTabBar()
 }

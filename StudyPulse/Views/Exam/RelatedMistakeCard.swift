@@ -86,8 +86,7 @@ struct RelatedMistakeCard: View {
                 .foregroundColor(.secondary)
         }
         .padding(12)
-        .background(Color(.systemGroupedBackground))
-        .cornerRadius(10)
+        .spGlass(cornerRadius: 10)
         .opacity(animateIn ? 1 : 0)
         .offset(x: animateIn ? 0 : -15)
         .onAppear {

@@ -33,6 +33,7 @@ struct StudyTimerSetupSheet: View {
     private var themeColor: Color { animation.primaryColor }
 
     @State private var showGoalSheet = false
+    @Namespace private var presetGlass
 
     var body: some View {
         ScrollView {
@@ -93,40 +94,46 @@ struct StudyTimerSetupSheet: View {
     }
 
     private var presetsGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            ForEach(presetOptions, id: \.minutes) { preset in
-                Button {
-                    selectedPreset = preset.minutes
-                    customMinutes = Double(preset.minutes)
-                } label: {
-                    VStack(spacing: 6) {
-                        Text("\(preset.minutes)")
-                            .scaledFont(size: 26, weight: .bold)
-                            .foregroundColor(selectedPreset == preset.minutes ? .white : .primary)
-                        Text("min")
-                            .scaledFont(size: 12)
-                            .foregroundColor(selectedPreset == preset.minutes ? .white.opacity(0.8) : .secondary)
-                        if preset.isRecommended {
-                            Text("Recommended".localized())
-                                .scaledFont(size: 9, weight: .semibold)
-                                .foregroundColor(selectedPreset == preset.minutes ? .white.opacity(0.7) : themeColor)
+        SPGlassGroup(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(presetOptions, id: \.minutes) { preset in
+                    let selected = selectedPreset == preset.minutes || (selectedPreset == nil && Int(customMinutes) == preset.minutes)
+                    Button {
+                        withAnimation(.spring(response: 0.36, dampingFraction: 0.74)) {
+                            selectedPreset = preset.minutes
+                            customMinutes = Double(preset.minutes)
                         }
+                        Haptics.selection()
+                    } label: {
+                        VStack(spacing: 6) {
+                            Text("\(preset.minutes)")
+                                .scaledFont(size: 26, weight: .bold)
+                                .foregroundStyle(selected ? Color.white : Color.primary)
+                            Text("min".localized())
+                                .scaledFont(size: 12)
+                                .foregroundStyle(selected ? Color.white.opacity(0.86) : Color.secondary)
+                            if preset.isRecommended {
+                                Text("Recommended".localized())
+                                    .scaledFont(size: 9, weight: .semibold)
+                                    .foregroundStyle(selected ? Color.white.opacity(0.8) : themeColor)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .glassEffect(
+                            selected ? .regular.tint(themeColor).interactive() : .regular.interactive(),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+                        .glassEffectID(selected ? "timer-preset-selection" : "preset-\(preset.minutes)", in: presetGlass)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(preset.isRecommended && !selected ? themeColor : Color.clear, lineWidth: 2)
+                        )
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(selectedPreset == preset.minutes ? themeColor : Color(.tertiarySystemFill))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(
-                                preset.isRecommended && selectedPreset != preset.minutes ? themeColor : .clear,
-                                lineWidth: 2
-                            )
-                    )
+                    .buttonStyle(SPPressStyle())
+                    .accessibilityLabel("\(preset.minutes) " + "min".localized())
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -232,6 +239,7 @@ struct StudyTimerSetupSheet: View {
 
     private var startButton: some View {
         Button {
+            Haptics.impact(.medium)
             onStart()
         } label: {
             HStack(spacing: 8) {
@@ -243,12 +251,12 @@ struct StudyTimerSetupSheet: View {
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(themeColor)
-            )
+            .background {
+                Color.clear
+                    .glassEffect(.regular.tint(themeColor).interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SPPressStyle())
         .padding(.top, 8)
     }
 

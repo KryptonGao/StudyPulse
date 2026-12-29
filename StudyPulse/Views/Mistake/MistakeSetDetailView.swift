@@ -64,24 +64,68 @@ struct MistakeSetDetailView: View {
     }
 
     var body: some View {
-        List {
-            // 顶部 header 区块:掌握度曲线 + 错题基本字段
-            // Top header block: mastery curve + basic fields.
-            MistakeSetHeaderSection(
-                mistake: liveMistake,
-                tintColor: container.envManager.effectiveAccentColor,
-                onReview: { showingQuickReview = true }
-            )
+        // 操作栏停在滚动区下方。滚动高度扣掉操作栏，正文不会画到栏下面。
+        // The action bar sits below the scroll area. The scroll height excludes
+        // the bar, so body text cannot draw underneath the controls.
+        GeometryReader { geo in
+            let barHeight: CGFloat = 78
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        MistakeSetHeaderSection(
+                            mistake: liveMistake,
+                            tintColor: container.envManager.effectiveAccentColor,
+                            onReview: { showingQuickReview = true }
+                        )
 
-            // 主体内容:原题 / 错因 / 错解 / 正解 四段 Markdown
-            // Main content: 4 markdown sections (question / reason / wrong / correct).
-            MistakeSetContentSection(mistake: liveMistake)
+                        MistakeSetContentSection(mistake: liveMistake)
 
-            KnowledgeDepthEntrySection(mistakeID: liveMistake.id, container: container)
+                        KnowledgeDepthEntrySection(mistakeID: liveMistake.id, container: container)
 
-            MistakeCorrectionPlanSection(summary: derivedPatternSummary, plan: $correctionPlan)
+                        MistakeCorrectionPlanSection(summary: derivedPatternSummary, plan: $correctionPlan)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 28)
+                }
+                .frame(width: geo.size.width, height: max(160, geo.size.height - barHeight))
+                .clipped()
+
+                MistakeAIActionBar(
+                    onAnalysis: {
+                        Haptics.impact(.light)
+                        showingAIAnalysis = true
+                    },
+                    onSimilar: {
+                        Haptics.selection()
+                        showingAISimilarQuestion = true
+                    },
+                    onMindMap: {
+                        Haptics.selection()
+                        showingMindMap = true
+                    },
+                    onDebate: {
+                        Haptics.selection()
+                        showingAIDebate = true
+                    }
+                )
+                .frame(width: geo.size.width, height: barHeight)
+                .background {
+                    Rectangle()
+                        .fill(.bar)
+                        .overlay(alignment: .top) {
+                            Rectangle()
+                                .fill(Color.primary.opacity(0.08))
+                                .frame(height: 0.5)
+                        }
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .clipped()
         }
-        .listStyle(.insetGrouped)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle(liveMistake.title)
         .navigationBarTitleDisplayMode(.inline)
         // iPad / 横屏下限制最大宽度 820pt,避免一行太长
@@ -93,17 +137,6 @@ struct MistakeSetDetailView: View {
                 onEdit: { showingEditSheet = true },
                 onQuickReview: { showingQuickReview = true }
             )
-        }
-        // AI 动作:底部悬浮玻璃胶囊,滚到哪都能用
-        // AI actions: floating glass capsule at the bottom, reachable anywhere on the page.
-        .safeAreaInset(edge: .bottom) {
-            MistakeAIActionBar(
-                onAnalysis: { showingAIAnalysis = true },
-                onSimilar: { showingAISimilarQuestion = true },
-                onMindMap: { showingMindMap = true },
-                onDebate: { showingAIDebate = true }
-            )
-            .padding(.bottom, 6)
         }
         .fullScreenCover(isPresented: $showingMindMap) {
             AutoMindMapView(mistakes: [liveMistake], contextTitle: liveMistake.title)

@@ -79,7 +79,9 @@ struct SettingsView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+            .spPageCanvas()
+            .spHidesTabBar()
+            .contentMargins(.bottom, 20, for: .scrollContent)
             .searchable(text: $query, prompt: "settings.v2.search".localized())
             .task { avatarData = await container.loadAvatarAsync() }
             .containerBackground(.clear, for: .navigation)
@@ -127,7 +129,7 @@ struct SettingsView: View {
         let backupStale = lastBackupAt.map { Date().timeIntervalSince($0) > 7 * 86_400 } ?? true
         let health = hrvManager.hrvEnabled && hrvManager.isAuthorized
         let ai = container.envManager.llmConfig.isConfigured
-        return HStack(spacing: 10) {
+        return VStack(spacing: 8) {
             tile(
                 title: "settings.v2.health".localized(), icon: "heart.fill", tint: .pink,
                 value: health ? "settings.v2.connected".localized() : "settings.v2.notConnected".localized(),
@@ -151,11 +153,22 @@ struct SettingsView: View {
 
     private func tile(title: String, icon: String, tint: Color, value: String, ok: Bool, sub: String, destination: AnyView) -> some View {
         PaneLink(id: "tile-\(title)", showsDisclosure: false, destination: { destination }, label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Label(title, systemImage: icon)
-                    .font(.system(.caption, design: .rounded, weight: .bold))
-                    .foregroundStyle(tint)
-                    .lineLimit(1)
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(tint.gradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Text(sub)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
                 HStack(spacing: 4) {
                     Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(ok ? Color.green : Color.orange)
@@ -163,14 +176,12 @@ struct SettingsView: View {
                     Text(value)
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .foregroundStyle(ok ? Color.primary : Color.orange)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .spGlass(cornerRadius: 16)
         })
         .buttonStyle(.plain)
     }

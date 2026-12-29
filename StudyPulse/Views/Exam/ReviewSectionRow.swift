@@ -48,7 +48,7 @@ struct ReviewSectionRow: View {
                 }
             }
         }
-        .listRowBackground(Color(.secondarySystemGroupedBackground))
+        .spGlassListRow()
     }
 }
 
@@ -67,6 +67,8 @@ struct ReviewSectionRow: View {
         )
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
+        .spHidesTabBar()
 }
 
 #Preview("Empty") {
@@ -78,4 +80,5 @@ struct ReviewSectionRow: View {
         )
     }
     .listStyle(.insetGrouped)
+    .spFormCanvas()
 }

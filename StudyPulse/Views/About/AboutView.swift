@@ -60,6 +60,8 @@ struct AboutView: View {
                 .padding()
             }
             .adaptiveMaxWidth(640)
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("About".localized())
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showDebug) {

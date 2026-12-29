@@ -88,7 +88,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("Overview".localized())
                     .foregroundColor(Color(.secondaryLabel))
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 科目时间表
             // MARK: - Subject schedule
@@ -119,7 +119,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("All-day subjects use one calendar event; subjects with time slots use individual events.".localized())
                     .foregroundColor(.secondary)
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 重要程度 & 掌握度
             // MARK: - Importance & mastery
@@ -149,7 +149,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("Metrics".localized())
                     .foregroundColor(Color(.secondaryLabel))
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 添加到日历
             // MARK: - Add to calendar
@@ -167,7 +167,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("Will add an all-day event to your system calendar with a 1-day advance reminder.".localized())
                     .foregroundColor(.secondary)
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 预测
             // MARK: - Prediction
@@ -194,7 +194,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("Predicts each subject separately (95% confidence interval), then sums the totals.".localized())
                     .foregroundColor(.secondary)
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 分享
             // MARK: - Share
@@ -216,7 +216,7 @@ struct ComprehensiveExamDetailView: View {
                 Text("Generate a summary of the exam (date, subjects) and share it via WeChat, Mail, Messages, etc.".localized())
                     .foregroundColor(.secondary)
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
 
             // MARK: - 关联错题
             // MARK: - Related mistakes
@@ -228,7 +228,7 @@ struct ComprehensiveExamDetailView: View {
                         Text("No related mistakes across these subjects".localized())
                             .foregroundColor(.secondary)
                     }
-                    .listRowBackground(Color(.secondarySystemGroupedBackground))
+                    .spGlassListRow()
                 } else {
                     ForEach(relatedMistakes.prefix(6)) { mistake in
                         NavigationLink(destination: MistakeSetDetailView(mistakeSet: mistake)) {
@@ -251,7 +251,7 @@ struct ComprehensiveExamDetailView: View {
                                 Spacer()
                             }
                         }
-                        .listRowBackground(Color(.secondarySystemGroupedBackground))
+                        .spGlassListRow()
                     }
                     if relatedMistakes.count > 6 {
                         HStack {
@@ -261,17 +261,19 @@ struct ComprehensiveExamDetailView: View {
                                 .foregroundColor(.secondary)
                             Spacer()
                         }
-                        .listRowBackground(Color(.secondarySystemGroupedBackground))
+                        .spGlassListRow()
                     }
                 }
             } header: {
                 Text("Related Mistakes".localized())
                     .foregroundColor(Color(.secondaryLabel))
             }
-            .listRowBackground(Color(.secondarySystemGroupedBackground))
+            .spGlassListRow()
         }
+        .spFormCanvas()
         .scrollContentBackground(.hidden)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle(currentExam.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

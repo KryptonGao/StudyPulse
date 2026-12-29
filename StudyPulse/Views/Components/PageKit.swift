@@ -126,35 +126,47 @@ struct ChipItem<ID: Hashable>: Identifiable {
 struct ChipBar<ID: Hashable>: View {
     let items: [ChipItem<ID>]
     @Binding var selection: ID
+    @Namespace private var glassNS
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DesignToken.Spacing.small) {
-                ForEach(items) { item in
-                    let on = item.id == selection
-                    Button {
-                        withAnimation(.snappy(duration: 0.2)) { selection = item.id }
-                    } label: {
-                        HStack(spacing: 5) {
-                            if let icon = item.systemImage { Image(systemName: icon).imageScale(.small) }
-                            Text(item.title)
-                            if let count = item.count {
-                                Text("\(count)").foregroundStyle(on ? .white.opacity(0.8) : .secondary)
-                            }
-                        }
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 34)
-                        .foregroundStyle(on ? Color.white : Color.primary)
-                        .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(.secondarySystemGroupedBackground)), in: Capsule())
+            SPGlassGroup(spacing: 8) {
+                HStack(spacing: DesignToken.Spacing.small) {
+                    ForEach(items) { item in
+                        chip(item)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, DesignToken.Spacing.tiny)
+            .padding(.horizontal, DesignToken.Spacing.small)
+            .padding(.vertical, 2)
         }
-        .scrollClipDisabled()
+    }
+
+    private func chip(_ item: ChipItem<ID>) -> some View {
+        let on = item.id == selection
+        return Button {
+            withAnimation(.snappy(duration: 0.28)) { selection = item.id }
+            Haptics.selection()
+        } label: {
+            HStack(spacing: 5) {
+                if let icon = item.systemImage { Image(systemName: icon).imageScale(.small) }
+                Text(item.title)
+                if let count = item.count {
+                    Text("\(count)").monospacedDigit()
+                }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(on ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 36)
+        .glassEffect(
+            on ? .regular.tint(Color.accentColor).interactive() : .regular.interactive(),
+            in: Capsule()
+        )
+        .glassEffectID(on ? "chip-selection" : String(describing: item.id), in: glassNS)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -170,19 +182,21 @@ struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.system(.headline, design: .rounded, weight: .bold))
+                .font(DesignToken.Font.metricSmall)
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.medium))
+        .padding(12)
+        .spGlass(cornerRadius: DesignToken.CornerRadius.medium)
     }
 }
 
@@ -203,7 +217,8 @@ struct DeltaLabel: View {
             Text(String(format: format, abs(value)))
                 .monospacedDigit()
         }
-        .font(.system(.caption, design: .rounded, weight: .bold))
+        .font(.caption.weight(.bold))
+        .monospacedDigit()
         .foregroundStyle(flat ? Color.secondary : (good ? Color.green : Color.red))
     }
 }
@@ -235,7 +250,11 @@ struct InlineBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
-        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large))
+        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous)
+                .strokeBorder(tint.opacity(0.22), lineWidth: 1)
+        }
 
         if let action {
             Button(action: action) { content }.buttonStyle(.plain)
@@ -257,7 +276,7 @@ struct PageCard<Content: View>: View {
         content()
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSkin()
+            .spGlass(cornerRadius: DesignToken.CornerRadius.card)
     }
 }
 

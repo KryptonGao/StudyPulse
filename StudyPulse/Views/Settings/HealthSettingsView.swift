@@ -108,7 +108,8 @@ struct HealthSettingsView: View {
                 }
          }
          .listStyle(.insetGrouped)
-         .background(Color(.systemGroupedBackground))
+         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()

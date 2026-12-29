@@ -57,17 +57,25 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView(.vertical, showsIndicators: false) {
-                content
-                    .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, alignment: .top)
-                    .adaptiveMaxWidth(isRegularWidth ? 1100 : 720)
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: 0) {
+                ScrollView(.vertical, showsIndicators: false) {
+                    content
+                        .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
+                        .padding(.top, 8)
+                        // 滚到底时，最后一块内容要停在提问条和悬浮 TabBar 上方。
+                        // At the end of the scroll, the last card must clear the ask bar and floating tab bar.
+                        .padding(.bottom, HomeLayoutPreference.load().isEnabled(.homeAsk) ? 168 : 110)
+                        .frame(maxWidth: .infinity, alignment: .top)
+                        .adaptiveMaxWidth(isRegularWidth ? 1100 : 720)
+                        .frame(maxWidth: .infinity)
+                }
+                if HomeLayoutPreference.load().isEnabled(.homeAsk) {
+                    Color.clear
+                        .frame(height: HomeAskPanel.collapsedHeight + 18)
+                        .accessibilityHidden(true)
+                }
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-            .containerBackground(.clear, for: .navigation)
-            .safeAreaInset(edge: .bottom, spacing: 0) { askBarSpacer }
+            .spPageCanvas()
             .overlay(alignment: .bottom) { askPanel }
             .debugModeContainer()
             .debugLayoutBoundsAuto()
@@ -248,16 +256,6 @@ struct HomeView: View {
         }
     }
 
-    /// 给收起态提问条预留的底部空间(面板本身以 overlay 呈现,展开时不推动内容)。
-    /// Bottom space reserved for the collapsed ask bar (the panel itself is an overlay, so expanding never pushes content).
-    @ViewBuilder
-    private var askBarSpacer: some View {
-        if HomeLayoutPreference.load().isEnabled(.homeAsk) {
-            Color.clear
-                .frame(height: HomeAskPanel.collapsedHeight + 8 + 6)
-        }
-    }
-
     @ViewBuilder
     private var askPanel: some View {
         if HomeLayoutPreference.load().isEnabled(.homeAsk) {
@@ -272,29 +270,32 @@ struct HomeView: View {
 
     @ViewBuilder
     private func destination(for route: HomeRoute) -> some View {
-        switch route {
-        case .diary:
-            DiaryView()
-                .navigationBarTitleDisplayMode(.inline)
-        case .plant:
-            PlantDetailView()
-        case .achievements:
-            AchievementsView()
-        case .bodyMindDetail:
-            HomeBodyMindDetailView(viewModel: viewModel) {
-                uiState.showingFlashcards = true
-            }
-        case .exam(let id):
-            ExamDetailView(examId: id)
-        case .task(let id):
-            if let task = container.taskRepo.taskItems.first(where: { $0.id == id }) {
-                TaskDetailView(task: task)
-            }
-        case .mistake(let id):
-            if let note = container.mistakeRepo.mistakeSets.first(where: { $0.id == id }) {
-                MistakeSetDetailView(mistakeSet: note)
+        Group {
+            switch route {
+            case .diary:
+                DiaryView()
+                    .navigationBarTitleDisplayMode(.inline)
+            case .plant:
+                PlantDetailView()
+            case .achievements:
+                AchievementsView()
+            case .bodyMindDetail:
+                HomeBodyMindDetailView(viewModel: viewModel) {
+                    uiState.showingFlashcards = true
+                }
+            case .exam(let id):
+                ExamDetailView(examId: id)
+            case .task(let id):
+                if let task = container.taskRepo.taskItems.first(where: { $0.id == id }) {
+                    TaskDetailView(task: task)
+                }
+            case .mistake(let id):
+                if let note = container.mistakeRepo.mistakeSets.first(where: { $0.id == id }) {
+                    MistakeSetDetailView(mistakeSet: note)
+                }
             }
         }
+        .spHidesTabBar()
     }
 
     /// 计划项点击路由:有明确实体的推入详情,SRS 进闪卡,例程按类型分流。

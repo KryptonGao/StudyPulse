@@ -45,15 +45,7 @@ struct HomeZoneHeader<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.system(.title3, design: .rounded, weight: .bold))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            trailing()
-                .font(.subheadline)
-        }
-        .padding(.horizontal, DesignToken.Spacing.tiny)
+        SPSectionHeader(title: title, trailing: trailing)
     }
 }
 

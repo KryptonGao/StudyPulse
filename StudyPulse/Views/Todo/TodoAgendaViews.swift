@@ -46,39 +46,52 @@ struct TodoWeekStrip: View {
     let days: [TodoWeekDay]
     let selected: Date?
     let onSelect: (Date) -> Void
+    @Namespace private var glassNS
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(days) { day in
-                let on = selected.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false
-                Button { onSelect(day.date) } label: {
-                    VStack(spacing: 4) {
-                        Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                            .font(.system(.caption2, design: .rounded, weight: .semibold))
-                            .foregroundStyle(on ? Color.white.opacity(0.85) : .secondary)
-                        Text("\(Calendar.current.component(.day, from: day.date))")
-                            .font(.system(.body, design: .rounded, weight: .bold))
-                            .foregroundStyle(on ? Color.white : (day.isToday ? Color.accentColor : Color.primary))
-                        HStack(spacing: 3) {
-                            ForEach(Array(day.kinds.enumerated()), id: \.offset) { _, kind in
-                                Circle().fill(on ? Color.white : kind.dotColor).frame(width: 5, height: 5)
+        SPGlassGroup(spacing: 6) {
+            HStack(spacing: 0) {
+                ForEach(days) { day in
+                    let on = selected.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false
+                    Button {
+                        onSelect(day.date)
+                        Haptics.selection()
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(on ? Color.white.opacity(0.92) : .secondary)
+                            Text("\(Calendar.current.component(.day, from: day.date))")
+                                .font(.body.weight(.bold))
+                                .monospacedDigit()
+                                .foregroundStyle(on ? Color.white : (day.isToday ? Color.accentColor : Color.primary))
+                            HStack(spacing: 3) {
+                                ForEach(Array(day.kinds.enumerated()), id: \.offset) { _, kind in
+                                    Circle().fill(on ? Color.white : kind.dotColor).frame(width: 5, height: 5)
+                                }
+                            }
+                            .frame(height: 5)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background {
+                            if on {
+                                Color.clear
+                                    .glassEffect(.regular.tint(Color.accentColor).interactive(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .glassEffectID("todo-week-selection", in: glassNS)
                             }
                         }
-                        .frame(height: 5)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color.clear), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).month().day()))
+                    .accessibilityValue(String(format: "todo.v2.week.count".localized(), day.count))
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).month().day()))
-                .accessibilityValue(String(format: "todo.v2.week.count".localized(), day.count))
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(6)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: DesignToken.CornerRadius.large, style: .continuous))
+        .spListSurface()
     }
 }
 
@@ -105,7 +118,7 @@ struct TodoDayHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.system(.title3, design: .rounded, weight: .bold))
+            Text(title).font(.title3.weight(.semibold))
             Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
             Spacer()
             if day.kind == .today || day.kind == .tomorrow {
@@ -125,6 +138,7 @@ struct TodoAgendaRow: View {
     var dateStyleTime: Bool = true
     var onTap: () -> Void
     var onToggle: () -> Void
+    @State private var completePulse = false
 
     private var canComplete: Bool { entry.kind == .homework || entry.kind == .reading || entry.kind == .routine }
 
@@ -172,28 +186,37 @@ struct TodoAgendaRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .trailing, spacing: 2) {
-                Text(timeText).font(.system(.subheadline, design: .rounded, weight: .semibold)).monospacedDigit()
+                Text(timeText).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 if !timeSub.isEmpty { Text(timeSub).font(.caption2).foregroundStyle(.secondary) }
             }
-            .frame(width: 54, alignment: .trailing)
+            .frame(width: 68, alignment: .trailing)
             .padding(.top, 12)
 
             HStack(spacing: 10) {
                 if canComplete {
                     Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { onToggle() }
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.58)) {
+                            completePulse = true
+                            onToggle()
+                        }
+                        if entry.isCompleted { Haptics.impact(.light) } else { Haptics.success() }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                            withAnimation(.easeOut(duration: 0.2)) { completePulse = false }
+                        }
                     } label: {
                         Image(systemName: entry.isCompleted ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(entry.isCompleted ? Color.green : Color(.tertiaryLabel))
                             .frame(minWidth: 32, minHeight: 32)
+                            .scaleEffect(entry.isCompleted ? 1.08 : 1)
+                            .symbolEffect(.bounce, value: entry.isCompleted)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(entry.isCompleted ? "Pending".localized() : "Done".localized())
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .strikethrough(entry.isCompleted)
                         .lineLimit(2)
                     Text(meta).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
@@ -207,7 +230,18 @@ struct TodoAgendaRow: View {
                     .fill(entry.agendaColor)
                     .frame(width: 4)
             }
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .spGlass(cornerRadius: 16)
+            .overlay {
+                if completePulse {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(0.7), lineWidth: 2)
+                        .blur(radius: 0.3)
+                } else if entry.isCompleted {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.green.opacity(0.45), lineWidth: 1.5)
+                }
+            }
+            .scaleEffect(completePulse ? 1.02 : 1)
             .opacity(entry.isCompleted ? 0.55 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .onTapGesture(perform: onTap)
@@ -252,7 +286,7 @@ struct TodoExamCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(spacing: 0) {
-                    Text(days <= 0 ? "0" : "\(days)").font(.system(.title2, design: .rounded, weight: .heavy))
+                    Text(days <= 0 ? "0" : "\(days)").font(DesignToken.Font.metricSmall).monospacedDigit()
                     Text("todo.v2.daysLater".localized()).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(.white)
@@ -260,7 +294,7 @@ struct TodoExamCard: View {
                 .background(entry.agendaColor.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(entry.title).font(.system(.headline, design: .rounded, weight: .bold)).lineLimit(2)
+                    Text(entry.title).font(.headline).lineLimit(2)
                     Text(timeLine).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -290,7 +324,7 @@ struct TodoExamCard: View {
                 .fill(entry.agendaColor)
                 .frame(width: 4)
         }
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .spGlass(cornerRadius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onTapGesture(perform: onTap)
     }

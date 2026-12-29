@@ -440,6 +440,7 @@ struct StudyTimerActiveCard: View {
         @ViewBuilder background: () -> Background
     ) -> some View {
         Button {
+            Haptics.impact(index == 1 ? .medium : .light)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                 controlButtonScale[index] = true
             }

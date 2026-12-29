@@ -73,6 +73,8 @@ struct KnowledgeFaultLineView: View {
                 }
             }
         }
+        .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("knowledge.fault.navigation.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -225,6 +227,8 @@ struct KnowledgeFaultLineDetailView: View {
                 }
             }
         }
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(faultLine?.foundationConcept ?? "knowledge.fault.detail.title".localized())
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $viewModel.repairFaultLine) { line in
@@ -350,31 +354,45 @@ struct KnowledgeDepthEntrySection: View {
     }
 
     var body: some View {
-        Section("knowledge.fault.depth.section".localized()) {
-            if let node {
-                NavigationLink {
-                    KnowledgeFaultLineDetailView(container: container, focusMistakeID: mistakeID)
-                        .environment(container)
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "scope")
-                            .foregroundStyle(.purple)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("knowledge.fault.depth.title".localized())
-                                .font(.body.weight(.semibold))
-                            Text(String(format: "knowledge.fault.depth.summary".localized(), node.targetConcept, node.foundationConcept))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("knowledge.fault.depth.section".localized())
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            Group {
+                if let node {
+                    NavigationLink {
+                        KnowledgeFaultLineDetailView(container: container, focusMistakeID: mistakeID)
+                            .environment(container)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "scope")
+                                .foregroundStyle(.purple)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("knowledge.fault.depth.title".localized())
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text(String(format: "knowledge.fault.depth.summary".localized(), node.targetConcept, node.foundationConcept))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
                         }
-                        Spacer()
                     }
+                    .buttonStyle(.plain)
+                } else {
+                    Text("knowledge.fault.detail.noChain".localized())
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-            } else {
-                Text("knowledge.fault.detail.noChain".localized())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .spGlass(cornerRadius: 18)
         }
     }
 }

@@ -68,6 +68,8 @@ struct ExamGoalEditorView: View {
                 .disabled(!canSave)
             }
         }
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(existingGoal == nil ? "exam.reverse.planner.new.goal".localized() : "exam.reverse.planner.edit.goal".localized())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

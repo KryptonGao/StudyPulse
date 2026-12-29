@@ -36,7 +36,7 @@ struct MistakeReviewHeroCard: View {
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(breakdown.total)")
-                            .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                            .font(DesignToken.Font.metric)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                         Text("mistake.v2.review.due".localized())
@@ -48,7 +48,7 @@ struct MistakeReviewHeroCard: View {
                             Label("mistake.v2.review.start".localized(), systemImage: "play.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.glassProminent)
                         .controlSize(.large)
 
                         focusMenu
@@ -58,8 +58,8 @@ struct MistakeReviewHeroCard: View {
             }
         }
         .background(alignment: .topTrailing) {
-            RadialGradient(colors: [accent.opacity(0.16), .clear], center: .topTrailing, startRadius: 0, endRadius: 220)
-                .clipShape(RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card))
+            RadialGradient(colors: [accent.opacity(0.10), .clear], center: .topTrailing, startRadius: 0, endRadius: 220)
+                .clipShape(RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
                 .allowsHitTesting(false)
         }
     }
@@ -132,7 +132,7 @@ struct MistakeReviewHeroCard: View {
         } label: {
             Label("mistake.v2.review.focus".localized(), systemImage: "line.3.horizontal.decrease")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.glass)
         .controlSize(.large)
         .fixedSize()
     }
@@ -185,29 +185,33 @@ struct MistakeToolsRow: View {
     let tools: [Tool]
 
     var body: some View {
-        HStack(spacing: DesignToken.Spacing.small) {
+        HStack(spacing: 0) {
             ForEach(tools) { tool in
-                Button(action: tool.action) {
-                    VStack(spacing: 6) {
+                Button {
+                    Haptics.impact(.light)
+                    tool.action()
+                } label: {
+                    VStack(spacing: 8) {
                         Image(systemName: tool.icon)
-                            .font(.system(.body, weight: .semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(tool.tint)
-                            .frame(width: 34, height: 34)
-                            .background(tool.tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 11))
+                            .frame(width: 36, height: 36)
+                            .background(tool.tint.opacity(0.12), in: Circle())
                         Text(tool.title)
-                            .font(.system(.caption, design: .rounded, weight: .semibold))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .cardSkin()
                 }
                 .buttonStyle(.plain)
                 .disabled(!tool.enabled)
                 .opacity(tool.enabled ? 1 : 0.45)
             }
         }
+        .spListSurface()
     }
 }
 
@@ -262,7 +266,9 @@ struct MistakeWeakSpotsRow: View {
             Label(kind, systemImage: icon)
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .foregroundStyle(tint)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.85)
             Text(title)
                 .font(.system(.subheadline, design: .rounded, weight: .bold))
                 .foregroundStyle(.primary)
@@ -271,14 +277,14 @@ struct MistakeWeakSpotsRow: View {
             Text(detail)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .lineLimit(2)
+                .lineLimit(3)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             ProgressView(value: max(0, min(1, progress))).tint(tint)
         }
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
-        .padding(14)
-        .cardSkin()
+        .spSurface(padding: 16)
     }
 }
 
@@ -298,19 +304,18 @@ struct MistakeSubjectList: View {
                     Button("Tag Graph".localized(), action: onShowTags)
                 }
             }
-            PageCard(padding: 0) {
-                VStack(spacing: 0) {
-                    ForEach(Array(summaries.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Divider().padding(.leading, 62) }
-                        PaneLink(id: item.subject, destination: {
-                            SubjectMistakesView(subject: item.subject, mistakes: mistakesBySubject[item.subject] ?? [])
-                        }, label: {
-                            row(item).paneSelected(item.subject)
-                        })
-                        .buttonStyle(.plain)
-                    }
+            VStack(spacing: 0) {
+                ForEach(Array(summaries.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { SPRowDivider(leading: 62) }
+                    PaneLink(id: item.subject, destination: {
+                        SubjectMistakesView(subject: item.subject, mistakes: mistakesBySubject[item.subject] ?? [])
+                    }, label: {
+                        row(item).paneSelected(item.subject)
+                    })
+                    .buttonStyle(.plain)
                 }
             }
+            .spListSurface()
         }
     }
 
@@ -324,9 +329,11 @@ struct MistakeSubjectList: View {
             )
             VStack(alignment: .leading, spacing: 1) {
                 Text(container.displayName(for: item.subject))
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .font(.body.weight(.semibold))
                 HStack(spacing: 4) {
-                    Text(String(format: "mistake.v2.subject.count".localized(), item.count))
+                    Text(item.count == 1
+                         ? "mistake.v2.subject.count.one".localized()
+                         : String(format: "mistake.v2.subject.count".localized(), item.count))
                     if item.due > 0 {
                         Text("·")
                         Text(String(format: "mistake.v2.subject.due".localized(), item.due))
@@ -362,20 +369,19 @@ struct MistakeRecentList: View {
                 HomeZoneHeader(title: title) {
                     if let trailing { Text(trailing).foregroundStyle(.secondary) }
                 }
-                PageCard(padding: 0) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(mistakes.enumerated()), id: \.element.id) { index, note in
-                            if index > 0 { Divider().padding(.leading, 70) }
-                            PaneLink(id: note.id, destination: {
-                                MistakeSetDetailView(mistakeSet: note)
-                            }, label: {
-                                MistakeRow(note: note, isSelected: note.id == selection)
-                                    .paneSelected(note.id)
-                            })
-                            .buttonStyle(.plain)
-                        }
+                VStack(spacing: 0) {
+                    ForEach(Array(mistakes.enumerated()), id: \.element.id) { index, note in
+                        if index > 0 { SPRowDivider(leading: 70) }
+                        PaneLink(value: note.id, pane: {
+                            MistakeSetDetailView(mistakeSet: note)
+                        }, label: {
+                            MistakeRow(note: note, isSelected: note.id == selection)
+                                .paneSelected(note.id)
+                        })
+                        .buttonStyle(.plain)
                     }
                 }
+                .spListSurface()
             }
         }
     }
@@ -410,8 +416,8 @@ struct MistakeRow: View {
                 .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
                 Text(note.title.isEmpty ? note.originalQuestion : note.title)
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .lineLimit(1)
+                    .font(.body.weight(.semibold))
+                    .lineLimit(2)
                 HStack(spacing: 4) {
                     if !note.tags.isEmpty {
                         Text(note.tags.prefix(2).map { "#\($0)" }.joined(separator: " "))

@@ -74,8 +74,7 @@ struct TodoView: View {
             mainContent
                 .navigationTitle("Todo".localized())
                 .navigationBarTitleDisplayMode(.large)
-                .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-                .containerBackground(.clear, for: .navigation)
+                .spPageCanvas()
                 .debugModeContainer()
                 .debugLayoutBoundsAuto()
                 .frame(maxWidth: .infinity)
@@ -116,6 +115,7 @@ struct TodoView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
+            .spRootTabClearance()
         } else {
             agendaContent
         }
@@ -205,6 +205,7 @@ struct TodoView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
+            .spRootTabClearance()
         }
     }
 
@@ -221,7 +222,7 @@ struct TodoView: View {
         Group {
             if entry.isExamLike {
                 HStack(alignment: .top, spacing: 10) {
-                    Color.clear.frame(width: 54, height: 1)
+                    Color.clear.frame(width: 68, height: 1)
                     TodoExamCard(
                         entry: entry,
                         onTap: { tapped(entry) },
@@ -566,15 +567,12 @@ private struct TodoViewSheetsAndDestinations: ViewModifier {
             }
             .navigationDestination(item: $viewModel.selectedExam) { exam in
                 ExamDetailView(examId: exam.id)
-                    .background(Color(.systemBackground))
             }
             .navigationDestination(item: $viewModel.selectedComprehensive) { exam in
                 ComprehensiveExamDetailView(exam: exam)
-                    .background(Color(.systemBackground))
             }
             .navigationDestination(item: $viewModel.selectedTask) { task in
                 TaskDetailView(task: task)
-                    .background(Color(.systemBackground))
             }
     }
 

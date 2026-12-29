@@ -95,9 +95,7 @@ struct HomeProgressSection: View {
 
             if let insight { insightRow(insight) }
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSkin()
+        .spSurface()
     }
 
     /// 选中面板可能因数据变化失效,回退到第一个可用面板。
@@ -178,7 +176,7 @@ struct HomeProgressSection: View {
                     Text(suggestion.description)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 4)
@@ -189,14 +187,7 @@ struct HomeProgressSection: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LinearGradient(
-                    colors: [Color.purple.opacity(0.12), accent.opacity(0.12)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
+            .spGlass(cornerRadius: 14)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -229,7 +220,8 @@ struct HomeProgressSection: View {
                 StudySuggestionsCard(viewModel: viewModel)
                     .padding(DesignToken.Spacing.large)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Study Suggestions".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -272,7 +264,7 @@ private struct KPIValue: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 2) {
             Text(text)
-                .font(.system(.title2, design: .rounded, weight: .heavy))
+                .font(DesignToken.Font.metricMedium)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

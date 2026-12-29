@@ -35,11 +35,10 @@ enum DateFormatters {
         return f
     }()
 
-    /// "M月d日 EEEE" — 中文风格 "3月21日 星期二"
-    /// "M月d日 EEEE" — Chinese-style "3月21日 星期二".
+    /// Locale-aware weekday date, e.g. "December 29 Tuesday" / "12月29日 星期二".
     static let weekdayDate: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "M月d日 EEEE"
+        f.setLocalizedDateFormatFromTemplate("MMMMdEEEE")
         return f
     }()
 

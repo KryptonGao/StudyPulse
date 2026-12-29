@@ -64,6 +64,8 @@ struct DiaryEntryEditView: View {
                     Text("Free-form Markdown. Math, lists, and headings are supported.".localized())
                 }
             }
+            .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(isNew ? "New Diary Entry".localized() : "Edit Diary Entry".localized())
             .navigationBarTitleDisplayMode(.inline)
             .containerBackground(.clear, for: .navigation)

@@ -44,8 +44,18 @@ struct DiaryView: View {
         .navigationTitle("Study Diary".localized())
         .navigationBarTitleDisplayMode(.large)
         .containerBackground(.clear, for: .navigation)
-        .background(Color(.systemGroupedBackground).opacity(0.4).ignoresSafeArea())
+        .spPageCanvas()
+        .spHidesTabBar()
         .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    editingEntry = nil
+                    showingEditor = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("New Entry".localized())
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button {
@@ -65,15 +75,6 @@ struct DiaryView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                }
-            }
-            ToolbarItem(placement: .bottomBar) {
-                Button {
-                    editingEntry = nil
-                    showingEditor = true
-                } label: {
-                    Label("New Entry".localized(), systemImage: "plus.circle.fill")
-                        .font(.headline)
                 }
             }
         }
@@ -140,6 +141,7 @@ struct DiaryView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
         .scrollContentBackground(.hidden)
     }
 
@@ -169,10 +171,7 @@ struct DiaryView: View {
                             .scaledFont(size: 32)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(.secondarySystemGroupedBackground))
-                            )
+                            .spGlass(cornerRadius: 12)
                     }
                     .buttonStyle(.plain)
                 }
@@ -180,7 +179,7 @@ struct DiaryView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 12)
         }
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .padding(.top, 8)
         // 注意:不再加 .padding(.horizontal, 16) — card 背景需要占满 List 内容区,

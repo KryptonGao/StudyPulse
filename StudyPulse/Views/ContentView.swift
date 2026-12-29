@@ -46,7 +46,6 @@ struct ContentView: View {
     @State private var showingAddGradeFromIntent = false
     @State private var showingNewMistakeFromIntent = false
     @State private var currentIntentAction: IntentAction? = nil
-   private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
 
     var body: some View {
         Group {
@@ -56,12 +55,12 @@ struct ContentView: View {
                 iPhoneTabLayout(selectedTab: $selectedTab, container: container)
             }
         }
+        .background { SPAmbientBackground() }
         .tint(container.envManager.effectiveAccentColor)
         .environment(\.selectAppTab) { selectedTab = $0 }
         .overlay(alignment: .top) {
             AchievementUnlockToast()
         }
-        // 首次启动 welcome 流程结束后，把用户填写的基础资料写入 ProfileRepository
         .versionedWelcomeView { draft, selectedSubjects in
             container.profileRepo.commitOnboardingProfile(
                 draft: draft,
@@ -90,10 +89,9 @@ struct ContentView: View {
         }
         .onChange(of: selectedTab) { oldValue, newValue in
             if oldValue != newValue {
-                triggerHaptic()
+                Haptics.selection()
             }
         }
-        // ===== App Intent Navigation Bridge =====
         .onChange(of: container.intentStore.pendingIntentAction) { _, action in
            guard let action = action else { return }
             currentIntentAction = action
@@ -134,15 +132,6 @@ struct ContentView: View {
         let idx = all.firstIndex(of: selectedTab) ?? 0
         return all[(idx + 1) % all.count]
     }
-
-    private func triggerHaptic() {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(50))
-            guard !Task.isCancelled else { return }
-            impactFeedback.prepare()
-            impactFeedback.impactOccurred()
-        }
-    }
 }
 
 // MARK: - iPad 传统侧边栏布局
@@ -155,22 +144,31 @@ struct iPadSidebarLayout: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             List(selection: $selection) {
-                ForEach(AppTab.allCases) { tab in
-                    NavigationLink(value: tab) {
-                        Label {
-                            Text(tab.title)
-                                .font(.body)
-                        } icon: {
-                            Image(systemName: tab.icon)
+                Section {
+                    ForEach(AppTab.allCases) { tab in
+                        NavigationLink(value: tab) {
+                            Label {
+                                Text(tab.title)
+                                    .font(.body.weight(selection == tab ? .semibold : .regular))
+                            } icon: {
+                                Image(systemName: tab.icon)
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(selection == tab ? container.envManager.effectiveAccentColor : .secondary)
+                            }
+                            .padding(.vertical, 6)
                         }
-                        .padding(.vertical, 4)
+                        .tag(tab)
                     }
-                    .tag(tab)
+                } header: {
+                    Text("StudyPulse")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(nil)
                 }
             }
             .navigationTitle("StudyPulse")
             .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 280)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 248, max: 280)
             .onChange(of: selection) { _, newValue in
                 if let newValue = newValue {
                     selectedTab = newValue
@@ -179,8 +177,6 @@ struct iPadSidebarLayout: View {
             .onAppear {
                 selection = selectedTab
             }
-            // 外部(如主页「全部待办」)切换 tab 时同步侧栏高亮
-            // Keep the sidebar highlight in sync when a child switches the tab.
             .onChange(of: selectedTab) { _, newValue in
                 if selection != newValue { selection = newValue }
             }
@@ -235,6 +231,8 @@ struct iPhoneTabLayout: View {
                 .tabItem { Label(AppTab.coach.title, systemImage: AppTab.coach.icon) }
                 .tag(AppTab.coach)
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .toolbarBackground(.hidden, for: .tabBar)
     }
 
 }

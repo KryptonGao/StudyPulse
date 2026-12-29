@@ -69,20 +69,29 @@ struct TwoPane<Master: View>: View {
     @ViewBuilder var master: () -> Master
 
     @State private var model = DetailPaneModel()
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        GeometryReader { geo in
-            if geo.size.width >= minimumWidth {
-                HStack(spacing: 0) {
+        // iPhone 单栏不要用 GeometryReader：它会铺满含 TabBar 的区域，
+        // 让根页的底部留白失效，正文画到悬浮栏下面。
+        // Compact layouts skip GeometryReader. It expands through the tab-bar
+        // region and defeats the root page's bottom clearance.
+        if sizeClass == .regular {
+            GeometryReader { geo in
+                if geo.size.width >= minimumWidth {
+                    HStack(spacing: 0) {
+                        master()
+                            .frame(width: masterWidth)
+                            .environment(\.detailPane, model)
+                        Divider()
+                        detail
+                    }
+                } else {
                     master()
-                        .frame(width: masterWidth)
-                        .environment(\.detailPane, model)
-                    Divider()
-                    detail
                 }
-            } else {
-                master()
             }
+        } else {
+            master()
         }
     }
 
@@ -98,7 +107,7 @@ struct TwoPane<Master: View>: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .background { SPAmbientBackground() }
     }
 }
 

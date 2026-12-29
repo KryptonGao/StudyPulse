@@ -65,8 +65,7 @@ struct AIChatScaffold<Content: View, Input: View>: View {
     var body: some View {
         ZStack {
             if showsFlowingBackground {
-                AIChatFlowingBackground()
-                    .ignoresSafeArea()
+                SPAmbientBackground()
             }
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -310,7 +309,10 @@ struct AIChatEmptyState: View {
                 .scaledFont(size: 30, weight: .medium)
                 .foregroundStyle(.primary)
                 .frame(width: 72, height: 72)
-                .aiGlass(Circle())
+                .background(.regularMaterial, in: Circle())
+                .overlay {
+                    Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+                }
             Text(title)
                 .font(.headline)
                 .multilineTextAlignment(.center)
@@ -322,7 +324,9 @@ struct AIChatEmptyState: View {
                     .padding(.horizontal, 32)
             }
             if case .notConfigured(let showsLink) = kind, showsLink {
-                NavigationLink(destination: LLMSettingsView()) {
+                NavigationLink {
+                    LLMSettingsView()
+                } label: {
                     Label("Open LLM Settings".localized(), systemImage: "gearshape")
                 }
                 .buttonStyle(.borderedProminent)
@@ -364,17 +368,20 @@ struct AIPromptChips: View {
     let onSelect: (String) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            ForEach(prompts, id: \.self) { prompt in
-                Button { onSelect(prompt) } label: {
-                    Text(prompt)
-                        .font(.callout)
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .aiGlass(Capsule(), interactive: true)
+        SPGlassGroup(spacing: 8) {
+            VStack(spacing: 8) {
+                ForEach(prompts, id: \.self) { prompt in
+                    Button {
+                        Haptics.selection()
+                        onSelect(prompt)
+                    } label: {
+                        Text(prompt)
+                            .font(.callout)
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.glass)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

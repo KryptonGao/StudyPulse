@@ -33,7 +33,7 @@ struct TimeInvestmentWeekCard: View {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.medium) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(TimeInvestmentFormatter.compactDuration(seconds: weekly.totalSeconds))
-                            .font(.system(.title2, design: .rounded, weight: .heavy))
+                            .font(DesignToken.Font.metricMedium)
                             .monospacedDigit()
                         Text(weekCaption(weekly))
                             .font(.caption)

@@ -23,7 +23,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .appearance: return "Appearance & Layout".localized()
-        case .themeShop: return "Theme Shop".localized()
+        case .themeShop: return "theme.shop.title".localized()
         case .health: return "Health & Readiness".localized()
         case .reports: return "Learning Reports".localized()
         case .llm: return "LLM".localized()

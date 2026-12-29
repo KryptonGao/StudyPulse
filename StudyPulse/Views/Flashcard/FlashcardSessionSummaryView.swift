@@ -79,10 +79,7 @@ struct FlashcardSessionSummaryView: View {
                 }
             }
             .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-            )
+            .spGlass(cornerRadius: 16)
             .padding(.horizontal, 24)
 
             Spacer()
@@ -103,6 +100,8 @@ struct FlashcardSessionSummaryView: View {
             .padding(.bottom, 24)
         }
         .frame(maxWidth: 500)
+        .spPageCanvas()
+        .spHidesTabBar()
         .onAppear {
             AchievementManager.shared.recordMistakeReviewed(count: stats.reviewed)
         }

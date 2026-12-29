@@ -70,7 +70,9 @@ struct PredictionDiscussionEntryView: View {
                     Text("未配置 LLM,无法使用 AI 预测".localized())
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    NavigationLink(destination: LLMSettingsView()) {
+                    NavigationLink {
+                        LLMSettingsView()
+                    } label: {
                         Label("去配置".localized(), systemImage: "gearshape")
                             .font(.caption.weight(.medium))
                     }

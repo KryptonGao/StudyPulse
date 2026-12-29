@@ -151,7 +151,8 @@ struct LogViewerView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
     }
 
     // MARK: - Entry List
@@ -197,7 +198,7 @@ struct LogViewerView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
     }
 
     // MARK: - Helpers
@@ -333,7 +334,7 @@ private struct LogEntryDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Log Entry".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -284,6 +284,8 @@ struct HistorySummaryInline: View {
         .sheet(isPresented: $showFullHistory) {
             NavigationStack {
                 StudyTimerHistoryList(timer: timer)
+                    .spPageCanvas()
+        .spHidesTabBar()
                     .navigationTitle("Study History".localized())
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
@@ -295,6 +297,7 @@ struct HistorySummaryInline: View {
                         StudySessionDetailView(sessionId: sessionId)
                     }
             }
+            .presentationBackground { SPAmbientBackground() }
         }
     }
 

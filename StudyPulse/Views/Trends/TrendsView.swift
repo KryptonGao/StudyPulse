@@ -55,8 +55,8 @@ struct TrendsView: View {
                 .padding(.vertical)
                 .adaptiveMaxWidth(900)
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-            .containerBackground(.clear, for: .navigation)
+            .spRootTabClearance()
+            .spPageCanvas()
             .debugModeContainer()
             .debugLayoutBoundsAuto()
             .navigationTitle("Trends".localized())

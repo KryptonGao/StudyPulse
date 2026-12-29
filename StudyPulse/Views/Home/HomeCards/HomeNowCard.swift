@@ -25,6 +25,7 @@ struct HomeNowCard: View {
     @Environment(AchievementManager.self) private var achievementManager
     @Environment(StudyTimerManager.self) private var timer
     @State private var showingTimer = false
+    @State private var showsUpcoming = false
 
     private var accent: Color { container.envManager.effectiveAccentColor }
     private var candidates: [DailyPlanItem] { viewModel.planCandidates }
@@ -36,26 +37,36 @@ struct HomeNowCard: View {
     private var lightDay: Bool { viewModel.minimalPlan.isActive }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignToken.Spacing.medium) {
+        VStack(alignment: .leading, spacing: DesignToken.Spacing.large) {
             Label(kicker, systemImage: lightDay ? "leaf.fill" : "sparkles")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(accent)
+                .textCase(.uppercase)
+                .tracking(0.5)
 
             headline
+                .id(current?.id)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .move(edge: .trailing)),
+                    removal: .opacity.combined(with: .move(edge: .leading))
+                ))
+            if showsUpcoming {
+                upcomingActions
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
             actions
 
             if showsRings {
-                Divider()
+                SPRowDivider(leading: 0)
                 NavigationLink(value: HomeRoute.achievements) {
                     ringsRow
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .spSurface(padding: 16)
+        .animation(.spring(response: 0.38, dampingFraction: 0.78), value: candidateIndex)
         .background(alignment: .topTrailing) { glow }
-        .cardSkin()
         .fullScreenCover(isPresented: $showingTimer) {
             StudyTimerView()
         }
@@ -74,11 +85,11 @@ struct HomeNowCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(current?.title ?? "All clear".localized())
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(DesignToken.Font.titleMedium)
                     .foregroundStyle(.primary)
                 Text(reason)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(.primary.opacity(0.72))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
@@ -87,6 +98,36 @@ struct HomeNowCard: View {
         }
         .buttonStyle(.plain)
         .disabled(current == nil)
+    }
+
+    private var upcomingActions: some View {
+        let start = candidates.isEmpty ? 0 : (candidateIndex + 1) % candidates.count
+        let preview = (0..<min(2, max(0, candidates.count - 1))).map { offset in
+            candidates[(start + offset) % candidates.count]
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(preview) { item in
+                Button {
+                    Haptics.selection()
+                    onOpenItem(item)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.turn.down.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(accent)
+                        Text(item.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .spGlass(cornerRadius: 14, interactive: true)
+                }
+                .buttonStyle(SPPressStyle())
+            }
+        }
     }
 
     private var reason: String {
@@ -104,20 +145,37 @@ struct HomeNowCard: View {
             Button(action: startOrContinue) {
                 Label(primaryTitle, systemImage: isTimerActive ? "timer" : "play.fill")
                     .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .controlSize(.large)
 
             if candidates.count > 1 {
                 Button {
-                    withAnimation(.snappy) { candidateIndex = (candidateIndex + 1) % candidates.count }
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        showsUpcoming.toggle()
+                    }
+                    Haptics.selection()
+                } label: {
+                    Image(systemName: showsUpcoming ? "chevron.up" : "chevron.down")
+                        .frame(minHeight: 24)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .accessibilityLabel("home.v2.now.another".localized())
+
+                Button {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                        candidateIndex = (candidateIndex + 1) % candidates.count
+                    }
                     Haptics.selection()
                 } label: {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .frame(minHeight: 24)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
                 .controlSize(.large)
                 .accessibilityLabel("home.v2.now.another".localized())
             }
@@ -153,7 +211,7 @@ struct HomeNowCard: View {
         ]
         return HStack(spacing: DesignToken.Spacing.large) {
             ConcentricRings(rings: rings)
-                .frame(width: 76, height: 76)
+                .frame(width: 64, height: 64)
             VStack(spacing: 6) {
                 ForEach(rings) { ring in
                     HStack(spacing: 7) {
@@ -195,7 +253,7 @@ struct HomeNowCard: View {
             startRadius: 0,
             endRadius: 260
         )
-        .clipShape(RoundedRectangle(cornerRadius: container.envManager.effectiveCardSkin.cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DesignToken.CornerRadius.card, style: .continuous))
         .allowsHitTesting(false)
     }
 }

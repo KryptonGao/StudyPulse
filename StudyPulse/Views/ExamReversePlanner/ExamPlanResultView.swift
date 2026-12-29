@@ -104,7 +104,8 @@ struct ExamPlanResultView: View {
             .padding(.horizontal, DesignToken.Spacing.secondaryHorizontal)
             .padding(.vertical, DesignToken.Spacing.large)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
     }
 
     private var heroCard: some View {

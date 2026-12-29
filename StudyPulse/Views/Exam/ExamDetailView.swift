@@ -122,7 +122,7 @@ struct ExamDetailView: View {
             Section {
                 overviewContent(exam: exam)
                 Button { showingAutopsy = true } label: {
-                    Label("考试复盘", systemImage: "stethoscope")
+                    Label("考试复盘".localized(), systemImage: "stethoscope")
                         .font(.headline)
                         .foregroundStyle(.purple)
                 }
@@ -241,6 +241,8 @@ struct ExamDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(exam.name)
         .navigationBarTitleDisplayMode(.inline)
         .adaptiveMaxWidth(900)
@@ -259,10 +261,10 @@ struct ExamDetailView: View {
                         Label("Edit Checklist".localized(), systemImage: "checklist")
                     }
                     Button { showingAutopsy = true } label: {
-                        Label("考试复盘", systemImage: "stethoscope")
+                        Label("考试复盘".localized(), systemImage: "stethoscope")
                     }
                     Button { showingReversePlanner = true } label: {
-                        Label("生成倒推计划", systemImage: "calendar.badge.clock")
+                        Label("生成倒推计划".localized(), systemImage: "calendar.badge.clock")
                     }
                     if let review = exam.examReview {
                         Button {

@@ -49,15 +49,16 @@ struct CoachView: View {
                         AIChatEmptyState(kind: .notConfigured())
                             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
                     }
+                    .spRootTabClearance()
                 } else if viewModel.goals.isEmpty && allChats.isEmpty {
                     firstRun
                 } else {
                     room
                 }
             }
-            .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
-            .containerBackground(.clear, for: .navigation)
+            .spPageCanvas()
             .navigationTitle("AI Coach".localized())
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingHistory = true } label: { Image(systemName: "clock.arrow.circlepath") }
@@ -161,14 +162,16 @@ struct CoachView: View {
                     description: Text("AI Coach needs a measurable goal before it can coach you.".localized())
                 )
                 Button("Create Goal".localized()) { showingGoalForm = true }
-                    .buttonStyle(.borderedProminent)
-                askSection
+                    .buttonStyle(.glassProminent)
+                askPrompts
                 quotaRow
             }
             .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
             .padding(.vertical)
             .adaptiveMaxWidth(720)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { askComposerDock }
+        .spRootTabClearance()
     }
 
     private var room: some View {
@@ -176,7 +179,7 @@ struct CoachView: View {
             VStack(alignment: .leading, spacing: DesignToken.Spacing.section) {
                 if let goal = viewModel.selectedGoal { goalHero(goal) }
                 if !todayPlan.isEmpty { todaySection }
-                askSection
+                askPrompts
                 conversationsSection
                 otherGoalsSection
                 quotaRow
@@ -185,6 +188,8 @@ struct CoachView: View {
             .padding(.vertical)
             .adaptiveMaxWidth(720)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { askComposerDock }
+        .spRootTabClearance()
         .refreshable { await container.envManager.refreshCloudQuota() }
     }
 
@@ -199,9 +204,9 @@ struct CoachView: View {
                          label: probability.map { String(format: "%.0f%%", $0 * 100) })
                 VStack(alignment: .leading, spacing: 4) {
                     Label("coach.v2.goal.active".localized(), systemImage: "target")
-                        .font(.system(.caption, design: .rounded, weight: .bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.purple)
-                    Text(goal.title).font(.system(.title3, design: .rounded, weight: .bold)).lineLimit(2)
+                    Text(goal.title).font(DesignToken.Font.titleMedium).lineLimit(2)
                     Text(String(format: "coach.v2.goal.meta".localized(),
                                 goal.targetDate.formatted(.dateTime.month().day()), max(days, 0), goal.dailyAvailableMinutes))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -244,13 +249,13 @@ struct CoachView: View {
                     Label("coach.v2.goal.continue".localized(), systemImage: "bubble.left.and.bubble.right.fill")
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(.purple)
 
                 Button { editingGoal = goal } label: {
                     Text("coach.v2.goal.edit".localized()).frame(minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
 
                 Button { Task { await viewModel.refresh() } } label: {
                     Group {
@@ -258,13 +263,12 @@ struct CoachView: View {
                     }
                     .frame(minWidth: 24, minHeight: 36)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
                 .disabled(viewModel.isLoading)
                 .accessibilityLabel("Refresh".localized())
             }
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .spSurface(padding: 18)
         .contextMenu { goalActions(goal) }
     }
 
@@ -289,7 +293,7 @@ struct CoachView: View {
                         }
                         .buttonStyle(.plain)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(task.title).font(.system(.body, design: .rounded, weight: .semibold))
+                            Text(task.title).font(.body.weight(.semibold))
                                 .strikethrough(task.isCompleted)
                             Text([task.subject.isEmpty ? nil : task.subject.localized(),
                                   task.dueDate.formatted(date: .omitted, time: .shortened)]
@@ -304,13 +308,13 @@ struct CoachView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .spListSurface()
         }
     }
 
     // MARK: - 问教练 / Ask
 
-    private var askSection: some View {
+    private var askPrompts: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("coach.v2.ask".localized())
             AIPromptChips(prompts: [
@@ -319,20 +323,32 @@ struct CoachView: View {
                 "coach.v2.prompt.3".localized()
             ]) { prompt in openNewChat(goal: viewModel.selectedGoal, prompt: prompt) }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button { openNewChat(goal: viewModel.selectedGoal, prompt: nil) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "sparkles").foregroundStyle(.purple)
-                    Text("coach.v2.ask.placeholder".localized()).foregroundStyle(.secondary)
-                    Spacer()
-                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(.purple)
-                }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 48)
-                .aiGlass(Capsule(), interactive: true)
-            }
-            .buttonStyle(.plain)
         }
+    }
+
+    /// 提问条停在悬浮 TabBar 上方，避免被一级页底部留白裁掉。
+    /// The ask field stays above the floating tab bar so root clearance cannot clip it.
+    private var askComposerDock: some View {
+        askComposer
+            .padding(.horizontal, DesignToken.Spacing.mainHorizontal(for: sizeClass))
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+            .adaptiveMaxWidth(720)
+    }
+
+    private var askComposer: some View {
+        Button { openNewChat(goal: viewModel.selectedGoal, prompt: nil) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "sparkles").foregroundStyle(.purple)
+                Text("coach.v2.ask.placeholder".localized()).foregroundStyle(.secondary)
+                Spacer()
+                Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(.purple)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .glassEffect(.regular.interactive(), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 对话 / Conversations
@@ -357,7 +373,7 @@ struct CoachView: View {
                 Text(showingArchived ? "No archived chats".localized() : "No messages yet".localized())
                     .font(.subheadline).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity).padding(.vertical, 18)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .spSurface()
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(visibleChats.enumerated()), id: \.element.id) { index, chat in
@@ -366,7 +382,7 @@ struct CoachView: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .spListSurface()
             }
         }
     }
@@ -384,7 +400,7 @@ struct CoachView: View {
                     .background((chat.isArchived ? Color.secondary : Color.purple).opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(linked.map { chat.title == "New chat" ? $0.title : chat.title } ?? chat.title)
-                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.primary).lineLimit(1)
                     Text(last?.content ?? "No messages yet".localized())
                         .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
@@ -456,7 +472,7 @@ struct CoachView: View {
                             .frame(width: 32, height: 32)
                             .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(goal.title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(.primary)
+                            Text(goal.title).font(.body.weight(.semibold)).foregroundStyle(.primary)
                             Text(String(format: "Target date: %@".localized(), goal.targetDate.formatted(date: .abbreviated, time: .omitted)))
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -472,7 +488,7 @@ struct CoachView: View {
             }
         }
         .padding(.horizontal, 14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .spListSurface()
     }
 
     // MARK: - 额度 / Quota
@@ -493,8 +509,7 @@ struct CoachView: View {
                         .font(.subheadline.monospacedDigit().weight(.semibold))
                 }
             }
-            .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .spSurface(padding: 14)
             .accessibilityElement(children: .combine)
         }
     }
@@ -503,7 +518,7 @@ struct CoachView: View {
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(.title3, design: .rounded, weight: .bold))
+            .font(DesignToken.Font.titleSmall)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -605,6 +620,8 @@ private struct CoachChatListView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle(goal.title)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

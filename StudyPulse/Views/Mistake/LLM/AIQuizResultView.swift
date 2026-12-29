@@ -64,7 +64,8 @@ struct AIQuizResultView: View {
             }
             .padding(.bottom, 40)
         }
-        .background(Color(.systemGroupedBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
         .navigationTitle("自测报告".localized())
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -118,7 +119,7 @@ struct AIQuizResultView: View {
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .cornerRadius(16)
         .padding(.horizontal)
     }
@@ -262,7 +263,7 @@ struct AIQuizResultView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground))
+        .spGlass(cornerRadius: 16)
         .cornerRadius(16)
         .padding(.horizontal)
     }

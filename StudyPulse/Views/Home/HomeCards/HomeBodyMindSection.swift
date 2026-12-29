@@ -52,9 +52,7 @@ struct HomeBodyMindSection: View {
             if showsMood { moodRow }
             if let habit { habitRow(habit) }
         }
-        .padding(DesignToken.Spacing.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSkin()
+        .spSurface()
     }
 
     // MARK: - Recovery
@@ -270,7 +268,8 @@ struct HomeBodyMindDetailView: View {
             .padding(.vertical, DesignToken.Spacing.medium)
             .adaptiveMaxWidth()
         }
-        .background(Color(.systemGroupedBackground).opacity(DesignToken.Opacity.rootBackground))
+        .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .navigationTitle("home.v2.zone.bodyMind".localized())
         .navigationBarTitleDisplayMode(.inline)

@@ -25,25 +25,17 @@ import SwiftUI
 // MARK: - View extension
 
 extension View {
-    /// 自动使用环境中的 `AppEnvironmentManager` 渲染卡片背景 + 边框 + 阴影。
+    /// 默认卡片走全应用 Liquid Glass；导出与降低透明度时回退到实色表面。
+    /// Default cards use app-wide Liquid Glass, with an opaque fallback for
+    /// export and Reduce Transparency.
     func cardSkin() -> some View {
-        modifier(EnvironmentCardSkinModifier())
+        self.spGlass(cornerRadius: DesignToken.CornerRadius.card)
     }
 
     /// 用指定 `CardSkin` 渲染卡片背景 + 边框 + 阴影。
     /// 保留 `.cornerRadius` / `.shadow` 行为一致；老调用点可直接平替。
     func cardSkin(_ skin: CardSkin, glassEnabled: Bool = false) -> some View {
         modifier(CardSkinModifier(skin: skin, glassEnabled: glassEnabled))
-    }
-}
-
-/// 从环境对象自动获取属性并渲染的修饰符
-@MainActor
-private struct EnvironmentCardSkinModifier: ViewModifier {
-    @Environment(RepositoryContainer.self) private var container
-    
-    func body(content: Content) -> some View {
-        content.cardSkin(container.envManager.effectiveCardSkin, glassEnabled: container.envManager.glassEffectEnabled)
     }
 }
 

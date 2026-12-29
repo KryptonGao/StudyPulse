@@ -90,6 +90,8 @@ struct VoiceMemoRecordingSheet: View {
 
                 Spacer()
             }
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("录音".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -104,6 +106,7 @@ struct VoiceMemoRecordingSheet: View {
         // 固定 350pt 高度,避免过大的 sheet 浪费屏幕
         // Fixed 350pt height to avoid wasting screen real-estate.
         .presentationDetents([.height(350)])
+        .presentationBackground { SPAmbientBackground() }
     }
 
     /// 把 TimeInterval 格式化为 "mm:ss.cs"(0.01s 精度)

@@ -60,6 +60,8 @@ struct DebugCacheView: View {
             dangerousSection
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("debug.stateAndCache".localized())
         .navigationBarTitleDisplayMode(.inline)
         .task {

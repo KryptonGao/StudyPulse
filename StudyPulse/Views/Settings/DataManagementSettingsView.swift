@@ -181,7 +181,8 @@ struct DataManagementSettingsView: View {
                 }
          }
          .listStyle(.insetGrouped)
-         .background(Color(.systemGroupedBackground))
+         .spPageCanvas()
+        .spHidesTabBar()
         .containerBackground(.clear, for: .navigation)
         .debugModeContainer()
         .debugLayoutBoundsAuto()
@@ -673,7 +674,7 @@ struct BulkDeleteConfirmSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 20)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
             .navigationTitle("Delete All Data".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -749,10 +750,7 @@ struct BulkDeleteConfirmSheet: View {
                     }
                 }
             }
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-            )
+            .spGlass(cornerRadius: 12)
         }
     }
 
@@ -780,10 +778,7 @@ struct BulkDeleteConfirmSheet: View {
                 .foregroundColor(.primary)
                 .lineLimit(2...4)
                 .padding(10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
+                .spGlass(cornerRadius: 10)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(phraseMatches ? Color.red : Color(.separator), lineWidth: phraseMatches ? 1.5 : 1)

@@ -24,6 +24,8 @@ struct PerformancePanelView: View {
             lastLagSection
         }
         .listStyle(.insetGrouped)
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("debug.performancePanel".localized())
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

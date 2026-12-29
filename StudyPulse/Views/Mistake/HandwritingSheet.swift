@@ -59,6 +59,8 @@ struct HandwritingSheet: View {
                 )
                 .padding(16)
             }
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Draw".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -81,6 +83,7 @@ struct HandwritingSheet: View {
                 Text("Your drawing will not be saved.".localized())
             }
         }
+        .presentationBackground { SPAmbientBackground() }
         // 阻止 iOS 滑动手势误触关闭 sheet,避免有未保存笔迹时丢失画稿;
         // 用户必须通过 Cancel 按钮退出,Cancel 按钮内部调用 attemptDismiss
         // 处理未保存确认。

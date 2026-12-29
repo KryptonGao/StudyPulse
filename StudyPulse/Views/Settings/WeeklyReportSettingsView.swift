@@ -66,6 +66,8 @@ struct WeeklyReportSettingsView: View {
                 Text("Generate a report for the past period and share it.".localized())
             }
         }
+        .spFormCanvas()
+        .spHidesTabBar()
         .navigationTitle("Learning Reports".localized())
         .navigationBarTitleDisplayMode(.inline)
         .containerBackground(.clear, for: .navigation)

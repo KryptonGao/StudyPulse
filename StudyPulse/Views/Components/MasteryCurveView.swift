@@ -27,6 +27,9 @@ struct MasteryCurveView: View {
     /// 单卡片下,强制撑满父宽度
     /// Force the chart to fill its parent's width in the single-card case.
     var fillWidth: Bool = true
+    /// 详情页 Hero 已展示掌握度时隐藏重复大数字。
+    /// Hide the repeated mastery number when the detail hero already shows it.
+    var showsHeader: Bool = true
 
     @State private var selectedEntry: MasteryHistoryEntry?
     @State private var touchX: CGFloat?
@@ -55,15 +58,12 @@ struct MasteryCurveView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            header
+            if showsHeader { header }
             chart
             legend
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .padding(showsHeader ? 14 : 0)
+        .modifier(MasteryCurveChrome(enabled: showsHeader))
     }
 
     // MARK: - Header (current score + exposure)
@@ -216,7 +216,7 @@ struct MasteryCurveView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 130)
+        .frame(minHeight: 88)
     }
 
     @ViewBuilder
@@ -307,6 +307,18 @@ private struct MasteryPlotPoint: Identifiable {
         createdAt: Date().addingTimeInterval(-86400 * 7)
     )
     .padding()
+}
+
+private struct MasteryCurveChrome: ViewModifier {
+    var enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.spGlass(cornerRadius: 14)
+        } else {
+            content
+        }
+    }
 }
 
 #Preview("With history") {

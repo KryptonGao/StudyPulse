@@ -134,12 +134,13 @@ struct AdaptiveFormModifier: ViewModifier {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
+        let canvas = content.spFormCanvas().spHidesTabBar()
         if sizeClass == .regular {
-            content
+            canvas
                 .frame(maxWidth: maxWidth)
                 .frame(maxWidth: .infinity)
         } else {
-            content
+            canvas
         }
     }
 }
@@ -180,18 +181,20 @@ private struct AdaptiveSheetModifier: ViewModifier {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
+        let canvas = content
+            .presentationBackground { SPAmbientBackground() }
         if sizeClass == .regular {
             if let selection {
-                content
+                canvas
                     .presentationDetents(detents, selection: selection)
                     .presentationDragIndicator(.visible)
             } else {
-                content
+                canvas
                     .presentationDetents(detents)
                     .presentationDragIndicator(.visible)
             }
         } else {
-            content
+            canvas
         }
     }
 }

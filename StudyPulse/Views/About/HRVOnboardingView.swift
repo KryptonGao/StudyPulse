@@ -72,6 +72,8 @@ struct HRVOnboardingView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,6 +85,7 @@ struct HRVOnboardingView: View {
                     .foregroundColor(.secondary)
                 }
             }
+            .spSheetCanvas()
             .alert("HealthKit Access".localized(), isPresented: Binding(
                 get: { authorizationError != nil },
                 set: { if !$0 { authorizationError = nil } }
@@ -335,4 +338,5 @@ struct HRVOnboardingView: View {
 #Preview {
     HRVOnboardingView()
         .environment(HealthKitManager.shared)
+        .spSheetCanvas()
 }

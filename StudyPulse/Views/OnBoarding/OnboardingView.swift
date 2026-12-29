@@ -117,20 +117,10 @@ struct OnboardingView: View {
 
     private var backgroundLayer: some View {
         ZStack {
-            // 基础渐变：主色淡化到系统背景色
-            LinearGradient(
-                colors: [
-                    config.primaryColor.opacity(0.18),
-                    Color(.systemBackground)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            SPAmbientBackground()
 
-            // 装饰性模糊光晕
             Circle()
-                .fill(config.primaryColor.opacity(0.35))
+                .fill(config.primaryColor.opacity(0.22))
                 .frame(width: 320, height: 320)
                 .blur(radius: 100)
                 .offset(x: -180, y: -260)

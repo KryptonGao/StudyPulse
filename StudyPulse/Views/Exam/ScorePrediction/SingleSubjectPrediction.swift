@@ -160,10 +160,7 @@ struct SingleSubjectPredictionContent: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     /// 关键统计
@@ -248,10 +245,7 @@ struct SingleSubjectPredictionContent: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     /// 离群点警告卡
@@ -395,10 +389,7 @@ struct SingleSubjectPredictionContent: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(Color(.secondarySystemGroupedBackground))
-            )
+            .spGlass(cornerRadius: 14)
         }
     }
 
@@ -486,7 +477,8 @@ struct ScorePredictionDetailView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 16)
             }
-            .background(Color(.systemGroupedBackground))
+            .spPageCanvas()
+        .spHidesTabBar()
             .navigationTitle("Target Plan".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -536,10 +528,7 @@ struct ScorePredictionDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     @ViewBuilder
@@ -575,10 +564,7 @@ struct ScorePredictionDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     @ViewBuilder
@@ -612,10 +598,7 @@ struct ScorePredictionDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     @ViewBuilder

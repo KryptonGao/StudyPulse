@@ -64,10 +64,7 @@ struct FocusStatsCard: View {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
+        .spGlass(cornerRadius: 14)
     }
 
     private func metric(title: String, value: String, icon: String, color: Color) -> some View {

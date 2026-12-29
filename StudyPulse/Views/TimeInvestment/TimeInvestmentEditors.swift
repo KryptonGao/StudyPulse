@@ -107,6 +107,8 @@ struct TimeInvestmentSubjectEditor: View {
                     }
                 }
             }
+            .spFormCanvas()
+        .spHidesTabBar()
             .navigationTitle(
                 editing == nil
                     ? "time.investment.addProject".localized()
@@ -180,6 +182,7 @@ struct SubTaskEditor: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle(
                 editing == nil
                     ? "time.investment.addSubproject".localized()
@@ -234,6 +237,7 @@ struct GoalRewardEditor: View {
                     }
                 }
             }
+            .spFormCanvas()
             .navigationTitle("time.investment.addReward".localized())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -300,6 +304,7 @@ struct StudySessionEditor: View {
                     )
                 }
             }
+            .spFormCanvas()
             .navigationTitle(
                 existing == nil
                     ? "time.investment.manualLog".localized()

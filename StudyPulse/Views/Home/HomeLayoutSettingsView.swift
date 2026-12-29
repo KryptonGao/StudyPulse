@@ -66,26 +66,28 @@ struct HomeLayoutSettingsView: View {
                         }
                     }
                 }
-            }
-            .listStyle(.insetGrouped)
-            .containerBackground(.clear, for: .navigation)
-            .debugModeContainer()
-            .debugLayoutBoundsAuto()
-            .navigationTitle("Home Layout".localized())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .bottomBar) {
+                Section {
                     Button(role: .destructive) {
                         HomeLayoutPreference.resetToDefault()
                         let reset = HomeLayoutPreference.load()
                         items = reset.items
                         dynamicEnabled = reset.dynamicLayoutEnabled
+                        Haptics.warning()
                     } label: {
                         Label("Reset to Default".localized(), systemImage: "arrow.counterclockwise")
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .buttonStyle(.bordered)
                 }
             }
+            .listStyle(.insetGrouped)
+            .spFormCanvas()
+            .spHidesTabBar()
+            .contentMargins(.bottom, 24, for: .scrollContent)
+            .containerBackground(.clear, for: .navigation)
+            .debugModeContainer()
+            .debugLayoutBoundsAuto()
+            .navigationTitle("Home Layout".localized())
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
